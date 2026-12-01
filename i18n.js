@@ -31,7 +31,7 @@ window.I18N = {
   '和小Y一起，飞过每一个拼音站。': ['Flyv med lille Y gennem alle pinyin-stationerne.', 'Fly with little Y through every pinyin station.'],
   '课堂上投影，回家也能练。': ['Vis det på storskærm i timen – og øv derhjemme.', 'Project it in class – and practise at home.'],
   '开始上课': ['Start timen', 'Start class'], '家长专区': ['For forældre', 'For parents'], '小Y': ['Lille Y', 'Little Y'],
-  '下一次课 · Næste time': ['Næste time', 'Next class'], '今天想做什么？': ['Hvad skal vi lave i dag?', 'What shall we do today?'],
+  '下一次课 · Næste time': ['Næste time', 'Next class'], '最近一次课 · Seneste time': ['Seneste time', 'Latest class'], '还没上': ['Kommer snart', 'Coming up'], '今天想做什么？': ['Hvad skal vi lave i dag?', 'What shall we do today?'],
   'Hvad skal vi lave i dag?': ['', ''],
   '老师 · LÆRER': ['LÆRER', 'TEACHER'], '投影用的大字闪卡、分组和计时工具。': ['Store flashcards, holddeling og timer til storskærmen.', 'Big flashcards, team picker and timer for the projector.'],
   '闪卡': ['Flashcards', 'Flashcards'], '随机分组 · 小组积分': ['Holddeling · Point', 'Team picker · Scores'], '拼音转盘 · 倒计时': ['Pinyin-hjul · Timer', 'Pinyin wheel · Timer'],

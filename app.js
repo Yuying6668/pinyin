@@ -206,7 +206,7 @@
       st += `<div class="grp ${isNew ? 'newg' : ''}"><div class="gl">${name}${isNew ? tx(' · 最新') : ''}</div><div class="ls">${got.map((x) => `<button class="st" data-l="${x}">${x}</button>`).join('')}</div></div>`;
     });
     st += '<div class="grp nx"><div class="gl">' + tx('下一站') + '</div><div class="ls"><span class="st" style="display:flex;align-items:center;justify-content:center">?</span></div></div>';
-    const [, m, d] = nextWeek.date.split('-');
+    const upcoming = nextWeek.date >= today;
     return `
     <section class="hero"><div>
       <div class="eyebrow">${tx(SITE.className)} · PINYIN FOR KIDS · DANMARK</div>
@@ -219,7 +219,7 @@
         <svg class="cl" style="left:-4%;top:58%;width:22%;opacity:.6" viewBox="0 0 200 80"><use href="#cloud"/></svg>
         <svg class="path" viewBox="0 0 400 350" preserveAspectRatio="none"><path d="M-10 230 C60 190 80 150 120 135" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/></svg>
         <svg class="yy" viewBox="0 0 240 160" role="img" aria-label="${tx('小Y')}"><use href="#yy"/></svg>
-        <a class="nextc" href="#parents"><div class="d">${tx('下一次课 · Næste time')} <b>${+m}.${+d}</b></div><h3>${nextWeek.title}</h3></a>
+        <a class="nextc" href="#parents"><div class="d">${tx(upcoming ? '下一次课 · Næste time' : '最近一次课 · Seneste time')}</div><h3>${nextWeek.title}</h3></a>
       </div></section>
     <div class="sec"><h2>${tx('今天想做什么？')}</h2><small>${tx('Hvad skal vi lave i dag?')}</small></div>
     <section class="zones">
@@ -1285,7 +1285,7 @@
   let hwLoad = null;
   const loadHW = () => hwLoad || (hwLoad = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = HW_JS; sc.onload = ok; sc.onerror = () => { hwLoad = null; no(); }; document.head.appendChild(sc); }));
   const hzList = () => {
-    const seen = [], when = {}; WEEKS.forEach((w) => { if (w.hanzi && w.date <= openDay && !seen.includes(w.hanzi)) { seen.push(w.hanzi); if (w.date > today) when[w.hanzi] = fmt(w.date); } });
+    const seen = [], when = {}; WEEKS.forEach((w) => { if (w.hanzi && w.date <= openDay && !seen.includes(w.hanzi)) { seen.push(w.hanzi); if (w.date > today) when[w.hanzi] = tx('还没上'); } });
     const up = nextWeek.hanzi && nextWeek.date > openDay && !seen.includes(nextWeek.hanzi) ? nextWeek.hanzi : null;
     if (up) when[up] = tx('下一次课');
     return { seen, up, when };
@@ -1346,8 +1346,8 @@
       <li>${tx('拼读口诀：')}<b>${tx('前音轻短后音重，两音相连猛一碰')}</b>${tx('。先拆（g—ē），再拼（gē），最后说一个词（鸽子）。')}</li>
       <li>${tx('孩子能听懂中文是很大的优势：拼出一个音节，就问“这是哪个词里的音？”')}</li>
       <li>${tf('可以用 {0} 和 {1} 在家练。游戏里只播放老师的录音；拼音表里还没有录音的音节由浏览器朗读，个别声调可能不准，以老师课上读音为准。', `<a href="#chart">${tx('拼音表')}</a>`, `<a href="#games/listen">${tx('听音找飞机')}</a>`)}</li></ul></div>
-    ${WEEKS.slice().reverse().map((w) => `<article class="card week ${w === nextWeek ? 'now' : ''}">
-      <div class="wd">${fmt(w.date)}${w === nextWeek ? ' <span class="badge">' + tx('下一次课') + '</span>' : ''}${w.hanzi ? ` <a class="hz" href="#hanzi/${encodeURIComponent(w.hanzi)}">${tx('汉字')} ${w.hanzi}</a>` : ''}</div>
+    ${WEEKS.slice().reverse().map((w) => `<article class="card week ${w === nextWeek && w.date >= today ? 'now' : ''}">
+      <div class="wd">${w === nextWeek && w.date >= today ? '<span class="badge">' + tx('下一次课') + '</span>' : ''}${w.hanzi ? ` <a class="hz" href="#hanzi/${encodeURIComponent(w.hanzi)}">${tx('汉字')} ${w.hanzi}</a>` : ''}</div>
       <h3>${w.title}</h3>
       ${w.learn.length ? `<div class="chips">${w.learn.map((x) => `<button class="chip" data-l="${x}"><span class="py">${x}</span>${LETTER[x] ? ` <small>${LETTER[x][1]}</small>` : ''}</button>`).join('')}</div>` : ''}
       <div class="cols"><div><h4>${tx('课上')}</h4><ul>${w.points.map((p) => `<li>${p}</li>`).join('')}</ul></div>
@@ -1358,7 +1358,7 @@
   V.res = () => {
     const done = WEEKS.filter((w) => w.files && w.files.length).slice().reverse();
     return `<section><div class="sec"><h2>${tx('资源库')}</h2><small>${tx('按教学进度整理 · 点开就能打印或投影')}</small></div>
-      ${done.map((w) => `<div class="card res-week"><div class="wd">${fmt(w.date)} · ${w.title}</div>${fileList(w.files)}</div>`).join('')}
+      ${done.map((w) => `<div class="card res-week"><div class="wd">${w.title}</div>${fileList(w.files)}</div>`).join('')}
       <div class="card"><h3>${ic('lock')} ${tx('以后会用到')}</h3><p class="muted">${tx('学到对应内容后会自动亮起来。')}</p>
         <div class="later">${LATER.map((x) => { const ok = x.needs.every((n) => learned.has(n));
           return `<div class="lt ${ok ? 'ok' : ''}">${ok ? ic('circle-check') : ic('lock')} ${x.title}<small>${ok ? (x.file ? `<a href="${x.file}">${tx('打开')}</a>` : tx('老师课上用')) : x.note}</small></div>`; }).join('')}</div></div></section>`;
