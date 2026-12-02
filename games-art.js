@@ -16,6 +16,35 @@
   const spark = (x, y, s, col) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5Z" fill="${col}"/>`;
 
   window.GAME_ART = {
+    /* 圣诞游戏 */
+    gift: svg('#EEF4F9', `
+      ${[30, 90, 150, 210, 270, 300].map((x, i) => `<circle cx="${x}" cy="${18 + (i % 3) * 14}" r="3" fill="${C.w}"/>`).join('')}
+      <rect x="0" y="128" width="320" height="32" fill="${C.w}"/>
+      ${[[70, 'a'], [160, 'u'], [250, 'i']].map(([x, f]) => `<g transform="translate(${x} 104)"><path d="M-34 0 L0 -28 L34 0Z" fill="${C.terra}"/><rect x="-28" y="0" width="56" height="34" fill="${C.paper}" stroke="#E7DFD3" stroke-width="2"/>
+        <rect x="-9" y="12" width="18" height="22" rx="3" fill="${C.musT}" stroke="${C.mus}" stroke-width="2"/><rect x="10" y="-40" width="22" height="22" rx="4" fill="${C.ink}"/>
+        <text x="21" y="-23" text-anchor="middle" style="${PY};font-size:17px" fill="${C.w}">${f}</text></g>`).join('')}
+      <g transform="translate(160 40) rotate(8)"><rect x="-16" y="-14" width="32" height="28" rx="5" fill="#C8484A"/><rect x="-3" y="-14" width="6" height="28" fill="${C.mus}"/><rect x="-16" y="-3" width="32" height="6" fill="${C.mus}"/>
+        <text x="0" y="-20" text-anchor="middle" style="${PY};font-size:20px;font-weight:700" fill="${C.ink}">d</text></g>
+      <path d="M160 58 v12" stroke="${C.blueD}" stroke-width="3" stroke-dasharray="3 5" stroke-linecap="round"/>`),
+    sleigh: svg('#EEF4F9', `
+      ${[0, 1, 2].map((i) => `<rect x="20" y="${30 + i * 40}" width="280" height="28" rx="10" fill="${C.w}" stroke="#DCE6EF" stroke-width="2"/>
+        ${Array.from({ length: 8 }, (_, c) => `<rect x="${26 + c * 34}" y="${34 + i * 40}" width="28" height="20" rx="6" fill="${c < [3, 5, 2][i] ? ['#F6E2D8', '#F7EBCB', '#E3ECF5'][i] : '#F4F7FA'}"/>`).join('')}
+        <circle cx="${40 + [3, 5, 2][i] * 34}" cy="${44 + i * 40}" r="11" fill="${[C.terra, C.mus, C.blue][i]}"/>
+        <path d="M${34 + [3, 5, 2][i] * 34} ${37 + i * 40} l-4 -8 M${46 + [3, 5, 2][i] * 34} ${37 + i * 40} l4 -8" stroke="${C.musD}" stroke-width="3" stroke-linecap="round"/>`).join('')}
+      <text x="280" y="52" style="font-size:18px">🏠</text><text x="148" y="92" style="font-size:16px">🍪</text><text x="216" y="132" style="font-size:16px">🎁</text>`),
+    socks: svg('#F7EEE3', `
+      <path d="M10 26 Q160 46 310 26" fill="none" stroke="#2F7A55" stroke-width="6" stroke-linecap="round"/>
+      ${[[60, 'g + ē', '#C8484A', -6], [160, 'gē', '#2F7A55', 4], [260, '?', '#C8484A', -3]].map(([x, t, c, r]) => `<g transform="translate(${x} 34) rotate(${r})"><path d="M0 0 v10" stroke="#B9A48C" stroke-width="2"/>
+        <path d="M-24 10 H22 V78 Q22 104 -4 104 H-30 Q-46 104 -46 90 Q-46 78 -30 76 H-24Z" fill="${c}"/><rect x="-28" y="8" width="54" height="18" rx="5" fill="${C.w}"/>
+        <text x="-2" y="64" text-anchor="middle" style="${PY};font-size:${t.length > 3 ? 18 : 24}px" fill="${C.w}">${t}</text></g>`).join('')}`),
+    deer: svg('#EEF4F9', `
+      <rect x="0" y="110" width="320" height="50" fill="${C.w}"/>
+      ${[[70, 'jī', '#C8484A'], [160, 'qī', '#2F7A55'], [250, 'zhī', '#C8484A']].map(([x, t, c], i) => `<g transform="translate(${x} 70)">
+        <ellipse cx="0" cy="18" rx="30" ry="18" fill="#B07A4E"/><circle cx="0" cy="-10" r="17" fill="#C08A5C"/><circle cx="0" cy="-2" r="5" fill="${i === 1 ? '#D8433F' : C.ink}"/>
+        <circle cx="-6" cy="-14" r="2.5" fill="${C.ink}"/><circle cx="6" cy="-14" r="2.5" fill="${C.ink}"/>
+        <path d="M-8 -24 l-8 -16 m4 8 l-10 -2 M8 -24 l8 -16 m-4 8 l10 -2" stroke="${C.musD}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <rect x="-26" y="34" width="52" height="24" rx="8" fill="${C.w}" stroke="${c}" stroke-width="2.5"/><text x="0" y="52" text-anchor="middle" style="${PY};font-size:17px" fill="${C.ink}">${t}</text></g>`).join('')}
+      <text x="282" y="40" style="font-size:22px">🔍</text>`),
     poison: svg(C.terraT, `
       ${card(70, 60, 74, 50, 'mā')}${card(150, 52, 74, 50, 'bō', { r: -4 })}${card(80, 118, 74, 50, 'tù', { r: 3, fill: '#EAF1E8', stroke: C.sageD })}
       <g transform="translate(238 92)"><rect x="-12" y="-62" width="24" height="18" rx="4" fill="${C.musD}"/>

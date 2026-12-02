@@ -131,6 +131,8 @@
     '🕷️': 'Spider', '📄': 'Page facing up', '🍴': 'Fork and knife', '🍵': 'Teacup without handle', '🚗': 'Automobile', '🚪': 'Door',
     '🍳': 'Cooking', '📏': 'Straight ruler', '🪽': 'Wing', '🏖️': 'Beach with umbrella', '🤪': 'Zany face', '🐍': 'Snake', '🐭': 'Mouse face',
     '🌳': 'Deciduous tree', '🦁': 'Lion', '🔟': 'Keycap 10', '✅': 'Check mark button', '☀️': 'Sun', '🌅': 'Sunrise', '🍎': 'Red apple',
+    '🎅': 'Santa claus*', '🦌': 'Deer', '🛷': 'Sled', '🎁': 'Wrapped gift', '🧦': 'Socks', '🏠': 'House', '🍪': 'Cookie', '🌨️': 'Cloud with snow',
+    '🎄': 'Christmas tree', '❄️': 'Snowflake', '🔔': 'Bell', '🏔️': 'Snow-capped mountain', '⛄': 'Snowman',
     '🌙': 'Crescent moon', '💧': 'Droplet', '🔥': 'Fire', '👄': 'Mouth', '🌾': 'Sheaf of rice', '🏆': 'Trophy',
   };
   const FLBASE = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
@@ -529,7 +531,7 @@
       };
       const end = () => {
         const w = winner(NT, sc);
-        holes().innerHTML = `<div class="win">${w}<br><button class="go" id="again">${tx('再玩一次')}</button></div>`; $('#msg').textContent = ''; beep(true);
+        holes().innerHTML = `<div class="win">${w}<br><button class="go" id="again">${tx('再玩一次')}</button></div>`; $('#msg').textContent = ''; celebrate('mole');
       };
       r.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
@@ -632,7 +634,7 @@
       };
       const finish = (i) => {
         $('#opts').innerHTML = `<div class="win">🏁 ${NT > 1 ? `${TEAMS[i][0]}${tx('先飞到终点，赢啦！🏆')}` : tx('飞到终点啦！')}<br><button class="go" id="again">${tx('再飞一次')}</button></div>`;
-        $('#msg').textContent = ''; beep(true);
+        $('#msg').textContent = ''; celebrate('listen');
       };
       const next = () => { if (NT > 1) turn = (turn + 1) % NT; ask(); };
       r.addEventListener('click', (e) => {
@@ -691,7 +693,7 @@
         if (rec) recSyl(...target);
       };
       const start = () => { round = 0; stars = 0; $('#pstar').textContent = 0; ask(); };
-      const next = () => { round++; if (round >= ROUNDS) { $('#pcard').innerHTML = `<div class="win">${tf('送完 {0} 封信，得到 {1} 颗星！🏆', ROUNDS, stars)}<br><button class="go" id="again">${tx('再送一次')}</button></div>`; $('#msg').textContent = ''; beep(true); return; } ask(); };
+      const next = () => { round++; if (round >= ROUNDS) { $('#pcard').innerHTML = `<div class="win">${tf('送完 {0} 封信，得到 {1} 颗星！🏆', ROUNDS, stars)}<br><button class="go" id="again">${tx('再送一次')}</button></div>`; $('#msg').textContent = ''; celebrate('post'); return; } ask(); };
       r.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.id === 'again') return start();
@@ -948,7 +950,7 @@
     const draw = () => {
       const g = $('#grid'); g.style.setProperty('--cols', 4);
       g.innerHTML = cards.map((c, i) => `<button class="mcard ${open.includes(i) || done[i] ? 'open' : ''} ${done[i] ? 'done' : ''}" data-i="${i}" ${done[i] ? `style="--c:${NT > 1 ? TEAMS[done[i] - 1][1] : 'var(--sage-d)'}"` : ''}>
-        <span class="mback"><svg viewBox="0 0 240 160"><use href="#yy"/></svg></span><span class="mfront">${cfg.face(c.it, c.side)}</span></button>`).join('');
+        <span class="mback">${cfg.back || '<svg viewBox="0 0 240 160"><use href="#yy"/></svg>'}</span><span class="mfront">${cfg.face(c.it, c.side)}</span></button>`).join('');
     };
     const start = () => {
       $('.gwin', r)?.remove(); NT = store.get(cfg.p + 'T', cfg.defT); const N = store.get(cfg.p + 'N', 6), items = cfg.items();
@@ -971,7 +973,7 @@
       if (cards[x].id === cards[y].id) {
         done[x] = done[y] = turn + 1; sc[turn]++; open = [];
         later(() => {
-          if (!cheer('good')) beep(true); draw(); hud(); lock = false;
+          if (cfg.match) cfg.match(cards[x].it); else if (!cheer('good')) beep(true); draw(); hud(); lock = false;
           if (found() >= pairs) { say(''); return showWin(r, NT > 1 ? winner(NT, sc) : tf('翻了 {0} 次，找到全部 {1} 对！🏆', tries, pairs)); }
           say(NT > 1 ? `${TEAMS[turn][0]}${tx('找到一对！⭐ 再翻一次')}` : tx('找到一对！⭐'));
         }, 900);
@@ -1165,9 +1167,163 @@
   };
 
   /* 老师录的鼓励语（可选）：录了就播，没录就用“叮”声。文件名见 audio/游戏录音建议.md */
-  const FB = { good: ['fb-zhenbang', 'fb-dadui', 'fb-lihai'], try: ['fb-zaishi', 'fb-jiayou'], win: ['fb-ying'], poison: ['fb-zhongdu'], gone: ['fb-shei'] };
+  /* ---------- 胜利庆祝：全屏撒花 + 合成音效（不是语音），每个游戏搭配不一样 ---------- */
+  /* m 画面：rain 彩纸雨 / cannon 两边礼炮 / fireworks 烟花 / stars 星星 / balloons 气球 / snow 雪花和礼物
+     s 声音：fireworks 烟花 / fanfare 小号 / chime 风铃 / pop 礼花筒 / harp 竖琴 / jingle 铃儿响叮当
+     c 颜色：base 北欧奶油色 / xmas 圣诞红绿；e 额外飘下来的小图案 */
+  const CELEB = {
+    poison: { m: 'fireworks', s: 'fireworks', c: 'base' },
+    fly: { m: 'cannon', s: 'fanfare', c: 'base', e: ['✈️'] },
+    line: { m: 'stars', s: 'chime', c: 'base' },
+    mole: { m: 'rain', s: 'pop', c: 'base', e: ['⭐'] },
+    listen: { m: 'balloons', s: 'harp', c: 'base' },
+    gone: { m: 'balloons', s: 'chime', c: 'base' },
+    memo: { m: 'rain', s: 'fanfare', c: 'base', e: ['🃏'] },
+    post: { m: 'cannon', s: 'pop', c: 'base', e: ['✉️'] },
+    magic: { m: 'stars', s: 'harp', c: 'base', e: ['✨'] },
+    xiang: { m: 'rain', s: 'chime', c: 'base', e: ['☀️', '🌙'] },
+    relay: { m: 'fireworks', s: 'fanfare', c: 'base' },
+    gift: { m: 'snow', s: 'jingle', c: 'xmas', e: ['🎁'] },
+    sleigh: { m: 'fireworks', s: 'jingle', c: 'xmas' },
+    socks: { m: 'snow', s: 'jingle', c: 'xmas', e: ['🧦', '⭐'] },
+    deer: { m: 'cannon', s: 'jingle', c: 'xmas', e: ['🦌'] },
+    _: { m: 'rain', s: 'fanfare', c: 'base' },
+  };
+  const CEL_COL = { base: ['#D9734E', '#E3B23C', '#7FA3C7', '#9DB5A0', '#A58CB8', '#F2C9B5'], xmas: ['#C8323C', '#1F7A4D', '#E3B23C', '#D9A21F', '#E8746A', '#5FA77A'] };
+  const curGame = () => (location.hash.match(/^#games\/(\w+)/) || [])[1];
+
+  /* 声音：用 Web Audio 现场合成，返回大约要多少秒 */
+  let noiseBuf = null;
+  function winSound(kind) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const A = actx, T0 = A.currentTime + 0.05, out = A.createGain(); out.gain.value = 1.2; out.connect(A.destination);
+      if (!noiseBuf) { noiseBuf = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const env = (g, t, v, a, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+      const tone = (f, t, d, o = {}) => {
+        const os = A.createOscillator(), g = A.createGain(); os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
+        if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || d));
+        let node = os; if (o.lp) { const f2 = A.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = o.lp; os.connect(f2); node = f2; }
+        node.connect(g); g.connect(out); env(g, t, o.vol || 0.2, o.a || 0.01, d); os.start(t); os.stop(t + d + 0.1);
+      };
+      const noise = (t, d, o = {}) => {
+        const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = noiseBuf;
+        f.type = o.type || 'lowpass'; f.frequency.setValueAtTime(o.f || 1200, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + d); if (o.q) f.Q.value = o.q;
+        s.connect(f); f.connect(g); g.connect(out); env(g, t, o.vol || 0.3, o.a || 0.005, d); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.1);
+      };
+      const bell = (f, t, d = 1.2, v = 0.12) => { tone(f, t, d, { vol: v }); tone(f * 2.76, t, d * 0.5, { vol: v * 0.35 }); tone(f * 5.4, t, d * 0.25, { vol: v * 0.15 }); };
+      const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
+      if (kind === 'fireworks') {
+        [0, 0.3, 0.7, 1.0, 1.4, 1.8, 2.2, 2.6].forEach((d, i) => {
+          const t = T0 + d; tone(500 + (i % 4) * 60, t, 0.42, { to: 1500 + (i % 4) * 120, vol: 0.03, a: 0.05 });
+          noise(t + 0.45, 0.7, { f: 1600, to: 200, vol: i % 2 ? 0.4 : 0.55 });
+          for (let k = 0; k < 10; k++) noise(t + 0.5 + Math.random() * 0.7, 0.02, { type: 'highpass', f: 3500, vol: 0.12 });
+        });
+        return 3.6;
+      }
+      if (kind === 'fanfare') {
+        [[67, 0, 0.12], [72, 0.14, 0.12], [76, 0.28, 0.12], [79, 0.42, 0.34], [76, 0.8, 0.12], [79, 0.94, 0.7]].forEach(([n, d, l]) => {
+          tone(N(n), T0 + d, l, { type: 'sawtooth', lp: 2400, vol: 0.14, a: 0.02 }); tone(N(n - 12), T0 + d, l, { type: 'square', lp: 1200, vol: 0.06, a: 0.02 });
+        });
+        [72, 76, 79].forEach((n) => tone(N(n), T0 + 0.94, 0.9, { type: 'triangle', vol: 0.05, a: 0.03 }));
+        return 1.9;
+      }
+      if (kind === 'chime') {
+        [84, 88, 91, 96, 91, 96, 100].forEach((n, i) => bell(N(n), T0 + i * 0.13, 1.3, 0.1));
+        [84, 88, 91].forEach((n) => bell(N(n), T0 + 1.0, 1.6, 0.08));
+        return 2.2;
+      }
+      if (kind === 'pop') {
+        [0, 0.16, 0.34].forEach((d) => { noise(T0 + d, 0.06, { type: 'bandpass', f: 1400, q: 1.2, vol: 0.7, a: 0.002 }); tone(180, T0 + d, 0.08, { to: 60, vol: 0.25 }); });
+        tone(380, T0 + 0.45, 0.55, { to: 1500, vol: 0.09, type: 'triangle', a: 0.03 });
+        for (let k = 0; k < 18; k++) noise(T0 + 0.5 + Math.random() * 0.8, 0.015, { type: 'highpass', f: 5000, vol: 0.1 });
+        [79, 84].forEach((n, i) => tone(N(n), T0 + 1.05 + i * 0.12, 0.4, { type: 'triangle', vol: 0.12 }));
+        return 1.8;
+      }
+      if (kind === 'harp') {
+        const sc = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91];
+        sc.forEach((n, i) => tone(N(n), T0 + i * 0.05, 0.9, { type: 'triangle', vol: 0.09, a: 0.005 }));
+        [72, 76, 79, 84].forEach((n) => tone(N(n), T0 + 0.85, 1.4, { type: 'triangle', vol: 0.07, a: 0.01 }));
+        return 2.1;
+      }
+      if (kind === 'jingle') {
+        /* 《铃儿响叮当》开头（1857 年的曲子，公有领域） */
+        const b = 0.17, mel = [[76, 0, 1], [76, 1, 1], [76, 2, 2], [76, 4, 1], [76, 5, 1], [76, 6, 2], [76, 8, 1], [79, 9, 1], [72, 10, 1.5], [74, 11.5, 0.5], [76, 12, 3]];
+        mel.forEach(([n, at, l]) => bell(N(n), T0 + at * b, l * b + 0.5, 0.13));
+        for (let k = 0; k < 16; k++) { const t = T0 + k * b; noise(t, 0.05, { type: 'bandpass', f: 7500, q: 6, vol: 0.18 }); noise(t + b / 2, 0.035, { type: 'bandpass', f: 8500, q: 6, vol: 0.1 }); }
+        [60, 64, 67].forEach((n) => tone(N(n), T0 + 12 * b, 0.9, { type: 'triangle', vol: 0.05 }));
+        return 15 * b + 0.3;
+      }
+      return 0;
+    } catch (e) { return 0; }
+  }
+
+  /* 画面：全屏透明画布，不挡点击；全屏模式下也看得见 */
+  function confettiFx(sp) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('canvas.celeb').forEach((c) => c.remove());
+    const host = document.fullscreenElement || document.body, cv = document.createElement('canvas'); cv.className = 'celeb'; host.appendChild(cv);
+    const ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let W = 0, H = 0;
+    const size = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }; size(); addEventListener('resize', size);
+    const COL = CEL_COL[sp.c] || CEL_COL.base, E = sp.e || [], P = [], rnd = (a, b) => a + Math.random() * (b - a);
+    const add = (o) => P.push({ x: 0, y: 0, vx: 0, vy: 0, g: 0.12 * dpr, drag: 0.992, rot: rnd(0, 6), vr: rnd(-0.2, 0.2), s: rnd(6, 12) * dpr, col: pick(COL), k: Math.random() < 0.65 ? 'rect' : 'dot', a: 1, fade: 0, ph: rnd(0, 6), ...o });
+    const emo = () => (E.length && Math.random() < (sp.m === 'snow' ? 0.07 : 0.15) ? { k: 'emoji', ch: pick(E), s: rnd(22, 34) * dpr } : {});
+    const cannon = (fromLeft, n) => { for (let i = 0; i < n; i++) { const ang = fromLeft ? rnd(-1.35, -0.75) : rnd(-2.4, -1.8), v = rnd(14, 26) * dpr;
+      add({ x: fromLeft ? 0 : W, y: H, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: 0.32 * dpr, drag: 0.985, ...emo() }); } };
+    const shell = (x, y) => { const n = 110, c = pick(COL), c2 = pick(COL);
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + rnd(-0.04, 0.04), v = (i % 2 ? rnd(6, 9.5) : rnd(2.5, 6)) * dpr; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.06 * dpr, drag: 0.972, k: 'spark', s: rnd(4.5, 8) * dpr, col: i % 3 ? c : c2, fade: 0.0085 }); }
+      for (let i = 0; i < 24; i++) add({ x, y, vx: rnd(-2, 2) * dpr, vy: rnd(-2, 2) * dpr, g: 0.03 * dpr, drag: 0.97, k: 'star', s: rnd(8, 13) * dpr, col: '#E3B23C', tw: 1, fade: 0.01 }); };
+    const rocket = (x, ty) => add({ x, y: H, vx: rnd(-1, 1) * dpr, vy: -Math.sqrt(2 * 0.2 * dpr * (H - ty)), g: 0.2 * dpr, drag: 1, k: 'rocket', s: 6 * dpr, col: '#E3B23C' });
+    const t0 = performance.now(), DUR = sp.m === 'fireworks' ? 5600 : 4600; let last = t0, spawned = 0;
+    const plan = {
+      rain: (t) => { if (t < 2200) for (let i = 0; i < 5; i++) add({ x: rnd(0, W), y: -20 * dpr, vy: rnd(1.5, 4) * dpr, g: 0.04 * dpr, drag: 0.995, sway: rnd(0.6, 1.6) * dpr, ...emo() }); },
+      cannon: (t) => { if (spawned === 0) { cannon(true, 110); cannon(false, 110); spawned = 1; } if (spawned === 1 && t > 450) { cannon(true, 70); cannon(false, 70); spawned = 2; } },
+      fireworks: (t) => { const at = [0, 300, 700, 1000, 1400, 1800, 2200, 2600]; while (spawned < at.length && t >= at[spawned]) { rocket(rnd(0.15, 0.85) * W, rnd(0.15, 0.42) * H); spawned++; } },
+      stars: (t) => { if (spawned === 0) { for (let i = 0; i < 90; i++) { const a = rnd(0, 6.3), v = rnd(3, 13) * dpr; add({ x: W / 2, y: H * 0.45, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.08 * dpr, drag: 0.97, k: 'star', s: rnd(8, 16) * dpr, ...emo() }); } spawned = 1; }
+        if (t < 2600 && Math.random() < 0.6) add({ x: rnd(0, W), y: rnd(0, H), vy: -0.4 * dpr, g: 0, drag: 1, k: 'star', s: rnd(6, 14) * dpr, tw: 1, fade: 0.012 }); },
+      balloons: (t) => { if (spawned < 16 && t > spawned * 110) { add({ x: rnd(0.05, 0.95) * W, y: H + 60 * dpr, vy: -rnd(3, 5.5) * dpr, g: -0.01 * dpr, drag: 1, k: 'balloon', s: rnd(26, 40) * dpr, sway: rnd(0.5, 1.2) * dpr, vr: 0, rot: 0 }); spawned++; }
+        if (t < 1800) for (let i = 0; i < 2; i++) add({ x: rnd(0, W), y: -20 * dpr, vy: rnd(1.5, 3) * dpr, g: 0.04 * dpr, sway: dpr }); },
+      snow: (t) => { if (spawned === 0) { cannon(true, 80); cannon(false, 80); spawned = 1; }
+        if (t < 3000) for (let i = 0; i < 3; i++) add({ x: rnd(0, W), y: -20 * dpr, vy: rnd(1, 2.6) * dpr, g: 0.01 * dpr, drag: 1, k: 'flake', s: rnd(7, 15) * dpr, col: Math.random() < 0.5 ? '#FFFFFF' : '#A9C8E6', sway: rnd(0.4, 1.2) * dpr, ...emo() }); },
+    };
+    const star = (r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = (i * Math.PI) / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
+    const frame = (now) => {
+      const t = now - t0, dt = Math.min(2, (now - last) / 16.7); last = now;
+      (plan[sp.m] || plan.rain)(t);
+      ctx.clearRect(0, 0, W, H);
+      const endFade = t > DUR - 700 ? Math.max(0, (DUR - t) / 700) : 1;
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i]; p.vx *= p.drag; p.vy = p.vy * p.drag + p.g * dt; p.x += (p.vx + (p.sway ? Math.sin(t / 380 + p.ph) * p.sway : 0)) * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.fade) p.a -= p.fade * dt;
+        if (p.k === 'rocket') { if (p.vy >= 0) { shell(p.x, p.y); P.splice(i, 1); continue; } add({ x: p.x + rnd(-2, 2) * dpr, y: p.y + 6 * dpr, g: 0.02 * dpr, drag: 0.9, k: 'spark', s: rnd(2, 4) * dpr, col: '#F2C46B', fade: 0.04 }); }
+        if (p.a <= 0 || p.y > H + 80 * dpr || p.y < -200 * dpr || p.x < -100 * dpr || p.x > W + 100 * dpr) { P.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.a) * endFade * (p.tw ? 0.55 + 0.45 * Math.sin(t / 120 + p.ph) : 1); ctx.translate(p.x, p.y); ctx.fillStyle = p.col; ctx.strokeStyle = p.col;
+        if (p.k === 'rect') { ctx.rotate(p.rot); ctx.scale(1, Math.cos(t / 160 + p.ph)); ctx.fillRect(-p.s / 2, -p.s * 0.3, p.s, p.s * 0.6); }
+        else if (p.k === 'dot' || p.k === 'spark' || p.k === 'rocket') { ctx.beginPath(); ctx.arc(0, 0, p.s / 2, 0, 7); ctx.fill(); }
+        else if (p.k === 'star') { ctx.rotate(p.rot); star(p.s / 2); }
+        else if (p.k === 'emoji') { ctx.rotate(p.rot * 0.3); ctx.font = `${p.s}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.ch, 0, 0); }
+        else if (p.k === 'flake') { ctx.rotate(p.rot); ctx.lineWidth = Math.max(1.5, p.s / 7); ctx.lineCap = 'round'; ctx.strokeStyle = p.col === '#FFFFFF' ? '#D6E6F5' : p.col;
+          for (let j = 0; j < 6; j++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, p.s / 2); ctx.moveTo(0, p.s / 4); ctx.lineTo(p.s / 8, p.s / 3); ctx.stroke(); } }
+        else if (p.k === 'balloon') { ctx.rotate(Math.sin(t / 500 + p.ph) * 0.12); ctx.beginPath(); ctx.ellipse(0, 0, p.s * 0.42, p.s * 0.52, 0, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-p.s * 0.06, p.s * 0.52); ctx.lineTo(p.s * 0.06, p.s * 0.52); ctx.lineTo(0, p.s * 0.6); ctx.fill();
+          ctx.globalAlpha *= 0.5; ctx.strokeStyle = '#8A8376'; ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(0, p.s * 0.6); ctx.quadraticCurveTo(p.s * 0.15, p.s, 0, p.s * 1.4); ctx.stroke();
+          ctx.globalAlpha *= 1.6; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-p.s * 0.15, -p.s * 0.2, p.s * 0.08, p.s * 0.14, -0.5, 0, 7); ctx.fill(); }
+        ctx.restore();
+      }
+      if (t < DUR && cv.isConnected) requestAnimationFrame(frame); else { removeEventListener('resize', size); cv.remove(); }
+    };
+    requestAnimationFrame(frame);
+  }
+  /* 游戏结束时调用：画面 + 音效，之后如果老师录了“赢啦！”再播录音 */
+  function celebrate(id) {
+    const sp = CELEB[id || curGame()] || CELEB._;
+    confettiFx(sp);
+    const d = winSound(sp.s);
+    later(() => { if (!(sp.c === 'xmas' && cheer('xmas'))) cheer('win'); }, Math.round((d || 0.6) * 1000) + 150);
+  }
+  const FB = { good: ['fb-zhenbang', 'fb-dadui', 'fb-lihai'], try: ['fb-zaishi', 'fb-jiayou'], win: ['fb-ying'], poison: ['fb-zhongdu'], gone: ['fb-shei'], xmas: ['fb-xmas'], gift: ['fb-liwu'] };
   const cheer = (kind) => { const l = (FB[kind] || []).filter((n) => REC.has(n)); if (!l.length) return false; playFile(pick(l), () => {}); return true; };
-  const showWin = (r, txt, btn) => { $('.stagebox', r).insertAdjacentHTML('beforeend', winBox(txt, btn)); if (!cheer('win')) beep(true); };
+  const showWin = (r, txt, btn) => { $('.stagebox', r).insertAdjacentHTML('beforeend', winBox(txt, btn)); celebrate(); };
 
   /* ---------- 拼音连三子：读对了占一格，先连成三个的队赢 ---------- */
   GAMES.line = {
@@ -1227,8 +1383,297 @@
     },
   };
 
+  /* ================= 圣诞游戏 ================= */
+  /* 只用两拼音节（声母 + 韵母），而且必须有老师录音 */
+  const xPool = (id) => pool(id, true).filter(([k]) => iniOf(k));
+  const xRangeBar = (cur) => `<div class="ranges">${RANGES.filter((r) => r.id !== 'fin' && xPool(r.id).length >= 4).map((r) =>
+    `<button class="rg ${r.id === cur ? 'sel' : ''}" data-range="${r.id}">${r.name}</button>`).join('')}</div>`;
+  const finKey = (f, t) => (f === 'ü' ? 'v' : f) + t;
+  const recFin = (f, t) => { if (REC.has(finKey(f, t))) playFile(finKey(f, t), () => {}); };
+  /* 容易混的声母 */
+  const CONFUSE = { b: ['p', 'd'], p: ['b', 't'], d: ['t', 'b'], t: ['d', 'p'], m: ['n'], n: ['l', 'm'], l: ['n', 'r'], f: ['h'], g: ['k'], k: ['g', 'h'], h: ['f', 'k'],
+    j: ['zh', 'q', 'x'], q: ['ch', 'j', 'x'], x: ['sh', 'j', 'q'], zh: ['j', 'ch', 'sh'], ch: ['q', 'zh', 'sh'], sh: ['x', 'zh', 'ch'], r: ['l'] };
+  /* 拼一拼的式子：d + u → dǔ（j q x 加 ü 时显示 ü，结果里 ü 脱帽） */
+  const formula = (k, t) => `<span class="py">${iniOf(k)} + ${finOf(k)} → ${show(k, t)}</span>`;
+  const hatOff = (k) => isIn(iniOf(k), JQX) && finOf(k) === 'ü';
+
+  /* ---------- 1. 圣诞老人送礼物：听音，选声母礼物，再送进韵母烟囱 ---------- */
+  GAMES.gift = {
+    html: () => `${conf(xRangeBar(store.get('giftR', 'all')),
+      optSeg(tx('队伍'), 'T', [[1, tx('个人')], [2, tx('2 队')], [3, tx('3 队')], [4, tx('4 队')]], store.get('giftT', 2)),
+      optSeg(tx('题数'), 'N', [[8, tx('8 题')], [12, tx('12 题')], [16, tx('16 题')]], store.get('giftN', 12)),
+      optSeg(tx('声调'), 'K', [[0, tx('不用选')], [1, tx('也要选')]], store.get('giftK', 0)))}
+      <div class="ghud"><div class="team-score" id="ts"></div><button class="ear" id="ear">${ic('volume')}${tx('再听一次')}</button><div class="round" id="rd"></div></div>
+      <div class="stagebox xm-scene"><div class="xm-sky" id="sky"></div><div class="xm-tones" id="tones"></div><div class="xm-houses" id="houses"></div></div>
+      <div class="msg big" id="msg"></div>`,
+    mount(r) {
+      const S = (k, d) => store.get('gift' + k, d);
+      let range = S('R', 'all'), NT = S('T', 2), N = S('N', 12), K = S('K', 0);
+      let deck = [], q = 0, sc = [], turn = 0, target = null, gifts = [], houses = [], sel = -1, tries = 0, phase = 'idle', lit = {}, P = [];
+      const say = (h) => { $('#msg').innerHTML = h; };
+      const hud = () => {
+        $('#ts').innerHTML = NT > 1 ? scoreBoard(NT, sc, phase === 'end' ? -1 : turn) : `<span class="tsc on" style="--c:var(--mustard-d)">${ic('star')} <b>${sc[0] || 0}</b></span>`;
+        $('#rd').textContent = phase === 'idle' ? '' : tf('第 {0} / {1} 份礼物', Math.min(q + 1, N), N);
+      };
+      const drawSky = () => {
+        $('#sky').innerHTML = `<div class="xm-santa">${fl('🎅')}${fl('🛷')}</div><div class="xm-gifts">${gifts.map((g, i) =>
+          `<button class="xm-gift ${sel === i ? 'sel' : ''}" data-g="${i}">${fl('🎁')}<b class="py">${g}</b></button>`).join('')}</div>`;
+      };
+      const drawHouses = (hat) => {
+        $('#houses').innerHTML = houses.map((f) => `<button class="xm-house ${lit[f] ? 'lit' : ''}" data-f="${f}" ${lit[f] ? `style="--c:${lit[f]}"` : ''}>
+          <span class="chim py">${hat === f ? '<span class="hat">ü</span>' : f}</span><span class="hpic">${fl('🏠')}</span><span class="drop">${fl('🎁')}</span></button>`).join('');
+      };
+      const ask = () => {
+        target = deck[q]; const [k] = target, ini = iniOf(k); sel = -1; tries = 0; phase = 'pick';
+        const inis = [...new Set(P.map(([x]) => iniOf(x)))];
+        const near = shuffle((CONFUSE[ini] || []).filter((i) => inis.includes(i)));
+        gifts = shuffle([ini, ...near, ...shuffle(inis)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4));
+        $('#tones').innerHTML = ''; drawSky(); drawHouses(); hud();
+        say(NT > 1 ? `${TEAMS[turn][0]}${tx('：仔细听，先选礼物 🎁')}` : tx('仔细听，先选礼物 🎁'));
+        later(() => playSyl(...target), 450);
+      };
+      const start = () => {
+        $('.gwin', r)?.remove(); P = xPool(range); q = 0; turn = 0; sc = Array(NT).fill(0); lit = {}; phase = 'idle';
+        if (P.length < 4) { gifts = []; houses = []; drawSky(); drawHouses(); hud(); return say(tx('这一组还没有足够的老师录音')); }
+        houses = FINALS.filter((f) => P.some(([x]) => finOf(x) === f)); deck = cycle(P, N); ask();
+      };
+      const next = () => {
+        q++; if (NT > 1) turn = (turn + 1) % NT;
+        if (q >= N) { phase = 'end'; hud(); $('#tones').innerHTML = ''; say(''); return showWin(r, NT > 1 ? winner(NT, sc) : tf('送完 {0} 份礼物，得到 {1} 颗星！🏆', N, sc[0])); }
+        ask();
+      };
+      const delivered = (star) => {
+        const [k, t] = target, f = finOf(k); phase = 'done';
+        if (star) { sc[turn]++; lit[f] = TEAMS[NT > 1 ? turn : 1][1]; }
+        drawHouses(hatOff(k) ? f : null); const h = $(`.xm-house[data-f="${f}"]`, r); h.classList.add('got');
+        if (hatOff(k)) later(() => { const c = $('.hat', h); if (c) c.classList.add('off'); }, 500);
+        beep(true); later(() => recSyl(k, t), 450); if (star) later(() => cheer('gift') || cheer('good'), 1500);
+        say(`${star ? `${NT > 1 ? TEAMS[turn][0] + ' ' : ''}⭐ ${tx('礼物送到啦！')} ` : ''}${formula(k, t)}${hatOff(k) ? ` <span class="xm-note">${tx('ü 见到 j q x，脱帽 🎩')}</span>` : ''}`);
+        hud(); later(next, hatOff(k) ? 2800 : 2300);
+      };
+      const reveal = () => {
+        const [k, t] = target; phase = 'done'; gifts.forEach((g, i) => { if (g === iniOf(k)) sel = i; }); drawSky(); drawHouses();
+        $(`.xm-house[data-f="${finOf(k)}"]`, r).classList.add('hint'); later(() => recSyl(k, t), 300);
+        say(`${tx('是这样拼的：')}${formula(k, t)}`); hud(); later(next, 3000);
+      };
+      const askTone = () => {
+        const [k] = target; phase = 'tone';
+        $('#tones').innerHTML = `<div class="jq">${tx('🔔 是第几声？')}</div><div class="xm-bells">${[1, 2, 3, 4].map((t) =>
+          `<button class="xm-bell py" data-t="${t}">${fl('🔔')}<b>${show(k, t)}</b></button>`).join('')}</div>`;
+        say(tx('礼物和烟囱都对啦！再选一个声调 🔔'));
+      };
+      r.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.range) { range = rangeHit(r, b, 'giftR'); return start(); }
+        if (b.dataset.opt) { const v = optHit(r, b), o = b.dataset.opt; store.set('gift' + o, v); if (o === 'T') NT = v; if (o === 'N') N = v; if (o === 'K') K = v; return start(); }
+        if (b.id === 'again') return start();
+        if (b.id === 'ear' && target) return playSyl(...target);
+        if (phase === 'tone' && b.dataset.t) {
+          const ok = +b.dataset.t === target[1]; b.classList.add(ok ? 'right' : 'wrong'); $('#tones').innerHTML = '';
+          if (ok) return delivered(true);
+          beep(false); say(tf('是 {0}，这次没有星星', show(...target))); return later(() => delivered(false), 1200);
+        }
+        if (phase !== 'pick') return;
+        if (b.dataset.g != null) { sel = +b.dataset.g; drawSky(); recLetter(gifts[sel]); return say(tx('送进哪个烟囱？🏠')); }
+        if (b.dataset.f != null) {
+          if (sel < 0) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return say(tx('先选一个礼物 🎁')); }
+          const [k] = target, okI = gifts[sel] === iniOf(k), okF = b.dataset.f === finOf(k);
+          if (okI && okF) return K ? askTone() : delivered(true);
+          tries++; beep(false); b.classList.add('shake');
+          if (tries >= 2) return reveal();
+          say(okI ? tx('礼物对了，换一个烟囱试试') : okF ? tx('烟囱对了，礼物再想想') : tx('再听一次 👂')); later(() => playSyl(...target), 500);
+          sel = -1; later(() => { drawSky(); }, 600);
+        }
+      });
+      start();
+    },
+  };
+
+  /* ---------- 2. 驯鹿拉雪橇：每队轮流读，读对了驯鹿往前跑 ---------- */
+  const SLEIGH_SP = { 12: { 3: 'gift', 5: 'cookie', 7: 'storm', 9: 'cookie' }, 15: { 3: 'cookie', 5: 'gift', 8: 'storm', 10: 'cookie', 12: 'gift' },
+    20: { 3: 'cookie', 5: 'gift', 8: 'storm', 10: 'cookie', 12: 'gift', 15: 'storm', 17: 'cookie' } };
+  const SP_ICON = { cookie: '🍪', storm: '🌨️', gift: '🎁' };
+  GAMES.sleigh = {
+    html: () => `${conf(xRangeBar(store.get('sleighR', 'all')),
+      optSeg(tx('队伍'), 'T', [[2, tx('2 队')], [3, tx('3 队')], [4, tx('4 队')]], store.get('sleighT', 3)),
+      optSeg(tx('雪道'), 'L', [[12, tx('短 · 12 格')], [15, tx('中 · 15 格')], [20, tx('长 · 20 格')]], store.get('sleighL', 15)),
+      optSeg(tx('玩法'), 'E', [[0, tx('看拼音读')], [1, tx('先听后读')]], store.get('sleighE', 0)))}
+      <div class="gplay"><div class="stagebox xm-snowbg"><div class="xm-lanes" id="lanes"></div><div class="xm-legend">🍪 ${tx('多走 1 格')} · 🌨️ ${tx('停一回合')} · 🎁 ${tx('挑战：读一对')}</div></div>
+        <aside class="gside"><div class="gpanel" id="fp"></div><div class="msg" id="msg"></div></aside></div>`,
+    mount(r) {
+      const S = (k, d) => store.get('sleigh' + k, d);
+      let range = S('R', 'all'), NT = S('T', 3), L = S('L', 15), ECHO = S('E', 0);
+      let at = [], frozen = [], turn = 0, deck = [], di = 0, card = null, pair = null, phase = 'idle', busy = false, alive = true, sp = {};
+      const say = (t) => { $('#msg').innerHTML = t; };
+      const wait = (ms) => new Promise((ok) => later(ok, ms));
+      const draw = () => {
+        $('#lanes').innerHTML = at.map((p, i) => `<div class="xm-lane ${i === turn && phase !== 'end' ? 'on' : ''}" style="--c:${TEAMS[i][1]};--n:${L + 1}">
+          <span class="lname">${TEAMS[i][0]}${frozen[i] ? ' 🌨️' : ''}</span><div class="xm-cells">${Array.from({ length: L + 1 }, (_, c) => {
+            const kind = c === 0 ? 'start' : c === L ? 'goal' : sp[c] || '';
+            const face = c === 0 ? fl('🏔️') : c === L ? fl('🏠') : sp[c] ? `<span class="spi">${SP_ICON[sp[c]]}</span>` : '';
+            return `<span class="xc ${kind} ${c < p ? 'done' : ''}">${face}${c === p ? `<span class="xm-rd">${fl('🦌')}</span>` : ''}</span>`;
+          }).join('')}</div></div>`).join('');
+      };
+      const panel = (h) => { $('#fp').innerHTML = h; };
+      const readCard = () => {
+        if (di >= deck.length) { deck = shuffle(deck); di = 0; } card = deck[di++]; pair = null; phase = 'read'; busy = false;
+        panel(judgeBox(...card, `${TEAMS[turn][0]}${tx('，读出来！')}`)); draw();
+        if (ECHO) { say(tx('先听老师读，再跟着读 👂')); later(() => recSyl(...card), 350); } else say(tx('读出来，老师来判断'));
+      };
+      const turnStart = () => {
+        if (frozen[turn]) {
+          frozen[turn] = false; phase = 'skip'; draw();
+          panel(`<div class="judge pop"><div class="jq">🌨️ ${TEAMS[turn][0]}${tx('被暴风雪困住了')}</div><button class="go" data-a="skip">${ic('arrow-right')}${tx('这回合休息，下一队')}</button></div>`);
+          return say('');
+        }
+        readCard();
+      };
+      const nextTurn = () => { turn = (turn + 1) % NT; turnStart(); };
+      const walk = async (n) => { const d = n > 0 ? 1 : -1; for (let s = 0; s < Math.abs(n) && alive; s++) { at[turn] = Math.max(0, Math.min(L, at[turn] + d)); draw(); await wait(260); } };
+      const win = () => { phase = 'end'; draw(); panel(''); say(''); showWin(r, `${TEAMS[turn][0]}${tx('的驯鹿先到家，赢啦！🏆')}`); };
+      const land = async () => {
+        if (at[turn] >= L) return win();
+        const s = sp[at[turn]];
+        if (s === 'cookie') { say(tx('🍪 吃到姜饼，多跑 1 格！')); await wait(800); await walk(1); if (!alive) return; if (at[turn] >= L) return win(); await wait(700); return nextTurn(); }
+        if (s === 'storm') { frozen[turn] = true; draw(); say(tx('🌨️ 暴风雪！下一回合要休息')); await wait(1600); return nextTurn(); }
+        if (s === 'gift' && pairPool().length) {
+          pair = pick(pairPool()); phase = 'pair'; busy = false;
+          panel(`<div class="judge pop"><div class="jq">🎁 ${tx('挑战：两个都读对，多跑 2 格')}</div><div class="jbig py xm-pair">${show(...pair[0])}<i>/</i>${show(...pair[1])}</div>
+            <div class="jbtn"><button class="go ghost" data-j="ear">${ic('volume')}${tx('听老师读')}</button><button class="go yes" data-j="yes">${ic('check')}${tx('读对了')}</button><button class="go no" data-j="no">${ic('x')}${tx('没读对')}</button></div></div>`);
+          return say(`${TEAMS[turn][0]}${tx('打开了礼物！')}`);
+        }
+        await wait(500); nextTurn();
+      };
+      const start = () => {
+        $('.gwin', r)?.remove(); const P = xPool(range); at = Array(NT).fill(0); frozen = Array(NT).fill(false); turn = 0; phase = 'idle';
+        sp = { ...(SLEIGH_SP[L] || {}) }; if (!pairPool().length) Object.keys(sp).forEach((c) => { if (sp[c] === 'gift') delete sp[c]; });
+        if (P.length < 4) { draw(); panel(''); return say(tx('这一组还没有足够的老师录音')); }
+        deck = shuffle(P); di = 0; turnStart();
+      };
+      r.addEventListener('click', async (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.range) { range = rangeHit(r, b, 'sleighR'); return start(); }
+        if (b.dataset.opt) { const v = optHit(r, b), o = b.dataset.opt; store.set('sleigh' + o, v); if (o === 'T') NT = v; if (o === 'L') L = v; if (o === 'E') { ECHO = v; return; } return start(); }
+        if (b.id === 'again') return start();
+        if (b.dataset.a === 'skip' && phase === 'skip') return nextTurn();
+        if (busy || (phase !== 'read' && phase !== 'pair')) return;
+        if (b.dataset.j === 'ear') { if (phase === 'pair') { recSyl(...pair[0]); later(() => recSyl(...pair[1]), 1100); } else recSyl(...card); return; }
+        if (b.dataset.j === 'yes') {
+          busy = true; beep(true); const n = phase === 'pair' ? 2 : 1;
+          if (phase === 'read') later(() => recSyl(...card), 250);
+          say(phase === 'pair' ? tx('🎁 挑战成功！多跑 2 格') : tx('读对了！驯鹿往前跑 🦌')); panel('');
+          await wait(600); await walk(n); if (!alive) return;
+          if (phase === 'pair') { if (at[turn] >= L) return win(); await wait(500); return nextTurn(); }
+          return land();
+        }
+        if (b.dataset.j === 'no') {
+          busy = true;
+          if (phase === 'pair') { recSyl(...pair[0]); later(() => recSyl(...pair[1]), 1100); say(tx('听老师读一遍，这次不加格')); await wait(2600); }
+          else { recSyl(...card); say(tx('听老师读一遍，大家一起跟读')); await wait(2000); }
+          if (alive) nextTurn();
+        }
+      });
+      start();
+      return () => { alive = false; };
+    },
+  };
+
+  /* ---------- 3. 圣诞袜里的礼物：拆开的 g + ē 和拼好的 gē 是一对 ---------- */
+  GAMES.socks = {
+    html: () => `${conf(xRangeBar(store.get('socksR', 'all')),
+      optSeg(tx('玩法'), 'M', [['split', tx('拆开配拼好')], ['same', tx('找相同')]], store.get('socksM', 'split')),
+      optSeg(tx('几对'), 'N', [[6, tx('6 对')], [8, tx('8 对')]], store.get('socksN', 6)),
+      optSeg(tx('队伍'), 'T', [[1, tx('个人')], [2, tx('2 队')], [3, tx('3 队')], [4, tx('4 队')]], store.get('socksT', 2)))}
+      ${memoStage.replace('class="stagebox"', 'class="stagebox xm-fire"').replace('class="mgrid"', 'class="mgrid xm-socks"')}`,
+    mount(r) {
+      const split = () => store.get('socksM', 'split') === 'split';
+      const spell = ([k, t]) => { recLetter(iniOf(k)); later(() => recFin(finOf(k), t), 650); };
+      memoEngine(r, {
+        p: 'socks', defT: 2,
+        back: `<span class="xm-sock">${fl('🧦')}</span>`,
+        items: () => shuffle(xPool(store.get('socksR', 'all'))),
+        face: ([k, t], side) => (side || !split() ? `<span class="py">${show(k, t)}</span>`
+          : `<span class="py xm-split">${iniOf(k)}<i>+</i>${MARKS[finOf(k)][t - 1]}</span>`),
+        sound: (it, side) => (side || !split() ? recSyl(...it) : spell(it)),
+        match: (it) => { if (!split()) return cheer('good') || beep(true); beep(true); later(() => spell(it), 500); later(() => recSyl(...it), 1900); },
+        empty: () => tx('这一组还没有足够的老师录音'),
+      });
+    },
+  };
+
+  /* ---------- 4. 帮圣诞老人找驯鹿：听录音，从长得很像的三只驯鹿里找出对的 ---------- */
+  GAMES.deer = {
+    html: () => `${conf('',
+      optSeg(tx('比一比'), 'M', [['ini', tx('声母')], ['tone', tx('声调')]], store.get('deerM', 'ini')),
+      optSeg(tx('集齐'), 'G', [[5, tx('5 只')], [6, tx('6 只')], [8, tx('8 只')]], store.get('deerG', 6)),
+      optSeg(tx('队伍'), 'T', [[1, tx('个人')], [2, tx('2 队')], [3, tx('3 队')], [4, tx('4 队')]], store.get('deerT', 2)))}
+      <div class="ghud"><div class="xm-sleds" id="sleds"></div><button class="ear" id="ear">${ic('volume')}${tx('再听一次')}</button></div>
+      <div class="stagebox xm-field"><div class="xm-herd" id="herd"></div></div><div class="msg big" id="msg"></div>`,
+    mount(r) {
+      const S = (k, d) => store.get('deer' + k, d);
+      let M = S('M', 'ini'), G = S('G', 6), NT = S('T', 2), A = [], got = [], turn = 0, target = null, opts = [], tries = 0, lock = false, recent = [], over = false, tot = 0;
+      const say = (t) => { $('#msg').innerHTML = t; };
+      const sleds = () => {
+        $('#sleds').innerHTML = got.map((n, i) => `<span class="xm-sled ${i === turn && !over ? 'on' : ''}" style="--c:${TEAMS[i][1]}">${NT > 1 ? `<b>${TEAMS[i][0]}</b>` : ''}
+          <span class="xm-slots">${Array.from({ length: G }, (_, j) => `<i class="${j < n ? 'in' : ''}">${j < n ? fl('🦌') : ''}</i>`).join('')}</span></span>`).join('')
+          + (NT === 1 ? `<span class="round">${tf('听了 {0} 次', tot)}</span>` : '');
+      };
+      const herd = (cls = {}) => { $('#herd').innerHTML = opts.map(([k, t], i) => `<button class="xm-deer ${cls[i] || ''}" data-i="${i}"><span class="dpic">${fl('🦌')}</span><span class="tag py">${show(k, t)}</span></button>`).join(''); };
+      const make = () => {
+        for (let n = 0; n < 40; n++) {
+          const tg = pick(A), [k, t] = tg; if (recent.includes(k + t) && n < 30) continue;
+          let o;
+          if (M === 'tone') o = A.filter(([x]) => x === k);
+          else {
+            const same = A.filter(([x, y]) => y === t && x !== k && finOf(x) === finOf(k));
+            const near = same.filter(([x]) => (CONFUSE[iniOf(k)] || []).includes(iniOf(x)));
+            o = [tg, ...shuffle(near), ...shuffle(same)].filter((v, i, a) => a.findIndex((w) => w[0] === v[0]) === i);
+          }
+          o = [tg, ...shuffle(o.filter((v) => !(v[0] === k && v[1] === t)))].slice(0, 3);
+          if (o.length >= 3 || (n > 30 && o.length >= 2)) { recent = [...recent, k + t].slice(-6); return [tg, shuffle(o)]; }
+        }
+        return null;
+      };
+      const ask = () => {
+        const m = make(); if (!m) { opts = []; herd(); return say(tx('这一组还没有足够的老师录音')); }
+        [target, opts] = m; tries = 0; lock = false; herd(); sleds();
+        say(NT > 1 ? `${TEAMS[turn][0]}${tx('：听一听，是哪只驯鹿？')}` : tx('听一听，是哪只驯鹿？🦌'));
+        tot++; sleds(); later(() => recSyl(...target), 450);
+      };
+      const start = () => {
+        $('.gwin', r)?.remove(); A = xPool('all'); got = Array(NT).fill(0); turn = 0; over = false; tot = 0; recent = [];
+        if (A.length < 4) { opts = []; herd(); sleds(); return say(tx('这一组还没有足够的老师录音')); }
+        ask();
+      };
+      const next = () => {
+        if (got[turn] >= G) { over = true; sleds(); say(''); return showWin(r, NT > 1 ? tf('{0}集齐 {1} 只驯鹿，赢啦！🏆', TEAMS[turn][0], G) : tf('找回 {0} 只驯鹿！听了 {1} 次 🏆', G, tot)); }
+        if (NT > 1) turn = (turn + 1) % NT; ask();
+      };
+      r.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.opt) { const v = optHit(r, b), o = b.dataset.opt; store.set('deer' + o, v); if (o === 'M') M = v; if (o === 'G') G = v; if (o === 'T') NT = v; return start(); }
+        if (b.id === 'again') return start();
+        if (b.id === 'ear' && target) return recSyl(...target);
+        if (!b.classList.contains('xm-deer') || lock || over) return;
+        const i = +b.dataset.i, [k, t] = opts[i], ok = k === target[0] && t === target[1];
+        if (ok) {
+          lock = true; got[turn]++; herd({ [i]: 'run' }); if (!cheer('good')) beep(true);
+          say(`${NT > 1 ? TEAMS[turn][0] + ' ' : ''}${tx('找到啦！驯鹿回到雪橇上 🛷')}`); later(() => recSyl(k, t), 300); sleds(); return later(next, 1700);
+        }
+        tries++; beep(false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake', 'no');
+        if (tries >= 2) {
+          lock = true; herd({ [opts.findIndex(([x, y]) => x === target[0] && y === target[1])]: 'hint' });
+          say(tf('是 {0}，听一听', show(...target))); later(() => recSyl(...target), 300); return later(() => { if (NT > 1) turn = (turn + 1) % NT; ask(); }, 2400);
+        }
+        say(tx('不是这只，再听一次 👂')); later(() => recSyl(...target), 450);
+      });
+      start();
+    },
+  };
+
   /* ---------- 游戏页：分类卡片 + 每个游戏的顶栏 ---------- */
   const GAME_CATS = [
+    ['xmas', tx('圣诞游戏'), 'Jul', 'xmas', 'christmas-tree', tx('圣诞节特别版：一边过节，一边复习拼读')],
     ['team', tx('团队对抗'), 'Holdkamp', 'terra', 'swords', tx('分 2–4 队比赛，适合全班一起玩')],
     ['listen', tx('听音选择'), 'Lyt og vælg', 'mustard', 'ear', tx('听老师的录音，选出对的拼音')],
     ['memory', tx('记忆游戏'), 'Hukommelse', 'blue', 'brain', tx('看一看、记一记，第三节课也不累')],
@@ -1236,18 +1681,22 @@
     ['hanzi', tx('汉字游戏'), 'Kinesiske tegn', 'lilac', 'writing', tx('认字、写字，从象形字开始')],
   ];
   const GAME_LIST = [
-    { id: 'poison', cat: 'team', icon: 'flask', name: tx('拼音毒药'), fresh: 1, tags: [tx('2–4 队')], desc: tx('先读再翻，小心翻到毒药！'), rule: tx('读出卡片上的拼音再点开：安全卡 +1，毒药 −2。') },
-    { id: 'fly', cat: 'team', icon: 'plane', name: tx('拼音飞行棋'), fresh: 1, tags: [tx('2–4 队')], desc: tx('掷骰子往前飞，停在哪格读哪格。'), rule: tx('掷骰子前进，读对了留下，没读对飞回原来的位置。先到终点的队赢。') },
-    { id: 'line', cat: 'team', icon: 'grid-dots', name: tx('拼音连三子'), fresh: 1, tags: [tx('2–4 队')], desc: tx('读对了占一格，连成三个就赢。'), rule: tx('每队选一格读出来，读对了占下这一格。横、竖、斜连成三个就赢。') },
+    { id: 'gift', cat: 'xmas', icon: 'gift', name: tx('圣诞老人送礼物'), fresh: 1, tags: [tx('个人 / 2–4 队')], desc: tx('听一听，把声母礼物送进韵母烟囱。'), rule: tx('听录音，先选声母礼物，再选韵母烟囱，拼对了礼物就送到啦。可以加上选声调。') },
+    { id: 'sleigh', cat: 'xmas', icon: 'snowflake', name: tx('驯鹿拉雪橇'), fresh: 1, tags: [tx('2–4 队')], desc: tx('读对一个拼音，驯鹿往前跑一格。'), rule: tx('每队轮流读卡片上的拼音，读对了驯鹿前进一格。🍪 多跑一格，🌨️ 停一回合，🎁 挑战读一对。先到家的队赢。') },
+    { id: 'socks', cat: 'xmas', icon: 'sock', name: tx('圣诞袜里的礼物'), fresh: 1, tags: [tx('个人 / 2–4 队')], desc: tx('拆开的 g + ē 和拼好的 gē 是一对。'), rule: tx('每次翻两只袜子，拆开的拼音和拼好的音节是一对。找到一对得分，还能再翻一次。') },
+    { id: 'deer', cat: 'xmas', icon: 'deer', name: tx('帮圣诞老人找驯鹿'), fresh: 1, tags: [tx('个人 / 2–4 队'), tx('比一比')], desc: tx('听录音，从长得很像的驯鹿里找出对的。'), rule: tx('听录音，在三只驯鹿里点出读的那一只。可以比声母，也可以比声调。先集齐驯鹿的队赢。') },
+    { id: 'poison', cat: 'team', icon: 'flask', name: tx('拼音毒药'), tags: [tx('2–4 队')], desc: tx('先读再翻，小心翻到毒药！'), rule: tx('读出卡片上的拼音再点开：安全卡 +1，毒药 −2。') },
+    { id: 'fly', cat: 'team', icon: 'plane', name: tx('拼音飞行棋'), tags: [tx('2–4 队')], desc: tx('掷骰子往前飞，停在哪格读哪格。'), rule: tx('掷骰子前进，读对了留下，没读对飞回原来的位置。先到终点的队赢。') },
+    { id: 'line', cat: 'team', icon: 'grid-dots', name: tx('拼音连三子'), tags: [tx('2–4 队')], desc: tx('读对了占一格，连成三个就赢。'), rule: tx('每队选一格读出来，读对了占下这一格。横、竖、斜连成三个就赢。') },
     { id: 'mole', cat: 'listen', icon: 'target-arrow', name: tx('拼音打地鼠'), tags: [tx('2–4 队')], desc: tx('听老师读，打中对的那只地鼠。'), rule: tx('听录音，点出读的那个拼音。每队轮流，打中得 1 分。') },
     { id: 'listen', cat: 'listen', icon: 'ear', name: tx('听音找飞机'), tags: [tx('个人 / 2–4 队'), tx('比一比')], desc: tx('听一听，选对了飞机往前飞。'), rule: tx('听录音选拼音，选对了飞机前进一格。可以选“比一比”练易混音。') },
-    { id: 'gone', cat: 'memory', icon: 'eye-off', name: tx('拼音不见了'), fresh: 1, tags: [tx('全班 / 2–4 队')], desc: tx('记住卡片，猜猜哪一张不见了。'), rule: tx('先记住所有卡片，倒数结束后有一张会消失，大家猜一猜是哪一张。') },
-    { id: 'memo', cat: 'memory', icon: 'cards', name: tx('拼音翻翻乐'), fresh: 1, tags: [tx('个人 / 2–4 队')], desc: tx('翻两张牌，找出拼音和图片的一对。'), rule: tx('每次翻两张，一样的一对就得分，还能再翻一次；不一样就翻回去，换下一队。') },
+    { id: 'gone', cat: 'memory', icon: 'eye-off', name: tx('拼音不见了'), tags: [tx('全班 / 2–4 队')], desc: tx('记住卡片，猜猜哪一张不见了。'), rule: tx('先记住所有卡片，倒数结束后有一张会消失，大家猜一猜是哪一张。') },
+    { id: 'memo', cat: 'memory', icon: 'cards', name: tx('拼音翻翻乐'), tags: [tx('个人 / 2–4 队')], desc: tx('翻两张牌，找出拼音和图片的一对。'), rule: tx('每次翻两张，一样的一对就得分，还能再翻一次；不一样就翻回去，换下一队。') },
     { id: 'peng', cat: 'spell', icon: 'puzzle', name: tx('碰一碰'), tags: [tx('老师演示')], desc: tx('声母加韵母，看看能不能拼。'), rule: tx('点一个声母和一个韵母，按“碰！”看能不能拼在一起。') },
     { id: 'post', cat: 'spell', icon: 'mail', name: tx('拼音小邮差'), tags: [tx('个人')], desc: tx('看拼音和图，把信送到声母车站。'), rule: tx('看拼音和图片，把信送到它的声母车站。') },
-    { id: 'magic', cat: 'hanzi', icon: 'wand', name: tx('加一笔变魔术'), fresh: 1, tags: [tx('全班 / 2–4 队')], desc: tx('给字加一笔，变出一个新字！'), rule: tx('看看这个字加哪一笔会变成新字：人 + 横 = 大。选对了，新的一笔会变出来。') },
-    { id: 'xiang', cat: 'hanzi', icon: 'sun', name: tx('象形字配对'), fresh: 1, tags: [tx('个人 / 2–4 队')], desc: tx('太阳和“日”是一对，翻牌找出来。'), rule: tx('每次翻两张，图片和它的象形字是一对。找到一对得分，还能再翻一次。') },
-    { id: 'relay', cat: 'hanzi', icon: 'pencil', name: tx('笔顺接力'), fresh: 1, tags: [tx('2–4 队')], desc: tx('每队轮流写一笔，接力写完一个字。'), rule: tx('在田字格里按笔顺写，每队轮流写一笔。一次写对 +1 分，写错会出现橙色提示。') },
+    { id: 'magic', cat: 'hanzi', icon: 'wand', name: tx('加一笔变魔术'), tags: [tx('全班 / 2–4 队')], desc: tx('给字加一笔，变出一个新字！'), rule: tx('看看这个字加哪一笔会变成新字：人 + 横 = 大。选对了，新的一笔会变出来。') },
+    { id: 'xiang', cat: 'hanzi', icon: 'sun', name: tx('象形字配对'), tags: [tx('个人 / 2–4 队')], desc: tx('太阳和“日”是一对，翻牌找出来。'), rule: tx('每次翻两张，图片和它的象形字是一对。找到一对得分，还能再翻一次。') },
+    { id: 'relay', cat: 'hanzi', icon: 'pencil', name: tx('笔顺接力'), tags: [tx('2–4 队')], desc: tx('每队轮流写一笔，接力写完一个字。'), rule: tx('在田字格里按笔顺写，每队轮流写一笔。一次写对 +1 分，写错会出现橙色提示。') },
   ];
   const catOf = (g) => GAME_CATS.find((c) => c[0] === g.cat);
   V.games = (sub) => {

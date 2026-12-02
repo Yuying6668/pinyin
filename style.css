@@ -595,3 +595,109 @@ a.hz{text-decoration:none}
 .top-in{flex-wrap:nowrap}
 @media (max-width:860px){.langsel{margin-left:.5rem;padding:.25rem .4rem}.langsel .ti-world{display:none}}
 nav[style*="none"] + .langsel{margin-left:auto}
+
+/* ================= 胜利庆祝 ================= */
+.celeb{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+
+/* ================= 圣诞游戏 ================= */
+.k-xmas{--k:#C8484A;--kd:#9E3234;--kt:#F7E1DE}
+:root{--xred:#C8484A;--xred-d:#9E3234;--xgreen:#2F7A55;--xgreen-t:#E1EEE5}
+.xm-note{display:inline-block;margin-left:.5rem;font-size:.85em;color:var(--xgreen);font-weight:700}
+.msg .py{font-family:var(--py)}
+
+/* 1. 送礼物 */
+.xm-scene{border-radius:24px;padding:1rem 1rem 1.2rem;background:linear-gradient(#EEF4F9,#F8F4EC 70%);overflow:hidden;
+  background-image:radial-gradient(#fff 2px,transparent 2.5px),linear-gradient(#EAF1F8,#F8F4EC 75%);background-size:38px 38px,100% 100%}
+.xm-sky{display:flex;align-items:center;justify-content:center;gap:1.2rem;flex-wrap:wrap;min-height:7rem}
+.xm-santa{display:flex;align-items:flex-end;animation:float 3.5s ease-in-out infinite}
+.xm-santa img{width:4.4rem;height:4.4rem}.xm-santa img+img{width:5.4rem;height:5.4rem;margin-left:-1.6rem}
+.xm-gifts{display:flex;gap:.8rem}
+.xm-gift{position:relative;width:5.6rem;height:5.6rem;border-radius:20px;background:var(--card);border:3px solid var(--line);box-shadow:0 5px 0 var(--line2);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.xm-gift img{width:4rem;height:4rem;opacity:.95}
+.xm-gift b{position:absolute;inset:auto 0 .2rem;font-size:2rem;line-height:1;color:var(--ink);text-shadow:0 0 6px #fff,0 0 3px #fff}
+.xm-gift:hover{transform:translateY(-3px)}
+.xm-gift.sel{border-color:var(--xred);background:#FFF5F3;transform:translateY(-6px) scale(1.06);box-shadow:0 8px 0 var(--xred-d)}
+.xm-tones:not(:empty){text-align:center;margin:.6rem 0}
+.xm-tones .jq{font-weight:700;font-size:1.2rem;margin-bottom:.4rem}
+.xm-bells{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.xm-bell{display:flex;flex-direction:column;align-items:center;background:var(--card);border:2px solid var(--line2);border-radius:18px;padding:.4rem 1rem .5rem;animation:pop .3s}
+.xm-bell img{width:2.4rem;height:2.4rem}.xm-bell b{font-size:2.2rem;color:var(--xred)}
+.xm-bell:hover img{animation:shake .5s}
+.xm-houses{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-top:1.4rem}
+.xm-house{position:relative;display:flex;flex-direction:column;align-items:center;width:7.4rem;padding-top:.2rem}
+.xm-house .chim{min-width:3.4rem;padding:.1rem .7rem;border-radius:12px;background:var(--ink);color:#fff;font-size:2.1rem;line-height:1.25;box-shadow:0 4px 0 #0E1628;position:relative;z-index:1}
+.xm-house .hpic{display:block;margin-top:-.4rem;border-radius:24px;padding:.2rem;transition:background .3s,box-shadow .3s}
+.xm-house .hpic img{width:6.2rem;height:6.2rem;display:block}
+.xm-house:hover .chim{background:var(--xred)}
+.xm-house.lit .hpic{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 0 3px var(--c),0 0 26px color-mix(in srgb,var(--c) 55%,transparent)}
+.xm-house.hint .chim{background:var(--xgreen);animation:pop .4s ease 2}
+.xm-house .drop{position:absolute;top:-5rem;left:50%;width:3rem;margin-left:-1.5rem;opacity:0;pointer-events:none}
+.xm-house .drop img{width:3rem;height:3rem}
+.xm-house.got .drop{animation:giftdrop 1s ease-in forwards}
+.xm-house.got .chim{background:var(--xgreen)}
+@keyframes giftdrop{0%{opacity:1;transform:translateY(0) rotate(-10deg)}70%{opacity:1;transform:translateY(5.2rem) rotate(8deg) scale(.8)}100%{opacity:0;transform:translateY(6rem) scale(.4)}}
+.xm-house .hat{position:relative;display:inline-block}
+.xm-house .hat.off{animation:hatoff .9s forwards}
+@keyframes hatoff{0%{color:#fff}40%{transform:translateY(-.6rem) rotate(-12deg)}100%{color:#fff;transform:none}}
+.xm-house .hat.off::after{content:'u';position:absolute;inset:0;background:var(--xgreen);color:#fff;border-radius:6px;animation:pop .3s .5s both}
+
+/* 2. 驯鹿拉雪橇 */
+.xm-snowbg{border-radius:24px;padding:1rem;background-color:#EEF4F9;background-image:radial-gradient(#fff 2px,transparent 2.5px);background-size:34px 34px}
+.xm-lanes{display:flex;flex-direction:column;gap:.6rem}
+.xm-lane{display:grid;grid-template-columns:5.2rem minmax(0,1fr);align-items:center;gap:.4rem;padding:.35rem;border-radius:16px;border:2px solid transparent;transition:background .2s}
+.xm-lane.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.xm-lane .lname{font-size:1rem}
+.xm-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.25rem}
+.xc{position:relative;height:3.3rem;border-radius:10px;background:rgba(255,255,255,.85);border:1px solid #DCE6EF;display:flex;align-items:center;justify-content:center}
+.xc.done{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.xc.start,.xc.goal{background:var(--xgreen-t);border-color:#BFD8C8}.xc.goal{background:#FBEBD0;border-color:#EBCB8F}
+.xc img{width:2.2rem;height:2.2rem}
+.xc .spi{font-size:1.3rem;opacity:.85}
+.xc.cookie{background:#FBF1E2}.xc.storm{background:#E4ECF4}.xc.gift{background:#F9E4E1}
+.xm-rd{position:absolute;inset:-.5rem -.25rem auto;display:flex;justify-content:center;z-index:2;animation:bob 1.2s infinite}
+.xm-rd img{width:3rem;height:3rem;filter:drop-shadow(0 3px 0 var(--c)) drop-shadow(0 0 0 var(--c))}
+.xm-legend{margin-top:.8rem;text-align:center;color:var(--ink2);font-size:.95rem}
+.xm-pair{display:flex;justify-content:center;align-items:baseline;gap:.6rem;font-size:3.4rem}.xm-pair i{color:var(--muted);font-style:normal;font-size:2rem}
+
+/* 3. 圣诞袜 */
+.xm-fire{border-radius:24px;padding:2.2rem 1rem 1.2rem;background:linear-gradient(#FBF4EA,#F3E6D6);position:relative}
+.xm-fire::before{content:'';position:absolute;left:4%;right:4%;top:1rem;height:14px;border-radius:10px;
+  background:repeating-linear-gradient(90deg,var(--xgreen) 0 18px,#3E9468 18px 36px);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.xm-socks{grid-template-columns:repeat(var(--cols,4),minmax(0,8.6rem))}
+.xm-socks .mcard{aspect-ratio:.9}
+.xm-socks .mback{background:#F8E7E3;box-shadow:0 5px 0 #E2C4BD;background-image:radial-gradient(rgba(200,72,74,.16) 2px,transparent 2px);background-size:14px 14px}
+.xm-socks .mback::before{content:'';position:absolute;top:-1.2rem;left:50%;width:2px;height:1.3rem;background:#B9A48C}
+.xm-sock img{width:4.4rem;height:4.4rem;transform:rotate(-8deg)}
+.xm-split{display:flex;align-items:center;gap:.25em}.xm-split i{font-style:normal;color:var(--xred);font-size:.75em}
+
+/* 4. 找驯鹿 */
+.xm-sleds{display:flex;gap:.6rem;flex-wrap:wrap;flex:1}
+.xm-sled{display:flex;align-items:center;gap:.5rem;padding:.35rem .7rem;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.xm-sled.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.xm-sled b{color:var(--c);font-size:.95rem}
+.xm-slots{display:flex;gap:.2rem}
+.xm-slots i{width:1.7rem;height:1.7rem;border-radius:50%;border:2px dashed var(--line2);display:flex;align-items:center;justify-content:center}
+.xm-slots i.in{border:0;animation:pop .35s}.xm-slots img{width:1.7rem;height:1.7rem}
+.xm-field{border-radius:24px;padding:1.4rem 1rem;background:linear-gradient(#EEF4F9 0,#EEF4F9 55%,#fff 55%);min-height:15rem;display:flex;align-items:center;justify-content:center}
+.xm-herd{display:flex;gap:1.6rem;justify-content:center;flex-wrap:wrap}
+.xm-deer{display:flex;flex-direction:column;align-items:center;transition:transform .2s}
+.xm-deer .dpic img{width:8rem;height:8rem;display:block}
+.xm-deer .tag{margin-top:-.4rem;padding:.15rem 1.1rem;border-radius:14px;background:var(--card);border:3px solid var(--xred);font-size:2.6rem;line-height:1.2;box-shadow:0 4px 0 var(--xred-d)}
+.xm-deer:hover{transform:translateY(-4px)}
+.xm-deer.no{opacity:.45}
+.xm-deer.hint .tag{border-color:var(--xgreen);box-shadow:0 4px 0 #1F5A3D}
+.xm-deer.run{animation:deerrun 1.2s ease-in forwards}
+.xm-deer.run .tag{border-color:var(--xgreen)}
+@keyframes deerrun{0%{transform:none}25%{transform:translateY(-1.2rem) rotate(-6deg)}100%{transform:translate(-60vw,-10rem) scale(.4);opacity:0}}
+@media (max-width:760px){
+  .xm-gift{width:4.4rem;height:4.4rem}.xm-gift img{width:3rem;height:3rem}.xm-gift b{font-size:1.6rem}
+  .xm-house{width:5.4rem}.xm-house .hpic img{width:4.6rem;height:4.6rem}.xm-house .chim{font-size:1.6rem}
+  .xm-deer .dpic img{width:5.4rem;height:5.4rem}.xm-deer .tag{font-size:1.8rem}
+  .xm-lane{grid-template-columns:1fr}.xc{height:2.4rem}.xc img,.xm-rd img{width:1.8rem;height:1.8rem}
+}
+/* 3D 图加载失败时，退回的 emoji 也要够大 */
+.xm-santa span{font-size:3.6rem}.xm-gift>span{font-size:2.6rem;margin-top:-1.2rem}.xm-house .hpic span{font-size:4.6rem;line-height:1.2}.xm-house .drop span{font-size:2.4rem}
+.xc span:not(.spi):not(.xm-rd){font-size:1.6rem}.xm-rd span{font-size:2.2rem}.xm-sock span{font-size:3.6rem}.xm-deer .dpic span{font-size:6rem;line-height:1.3}.xm-bell span{font-size:2rem}.xm-slots span{font-size:1.2rem}
+/* 游戏多了以后，顶栏的游戏图标换行，名字不被挤断 */
+.gname h2{white-space:nowrap}
+.gjump{max-width:23rem;justify-content:flex-end}
