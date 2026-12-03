@@ -1388,8 +1388,6 @@
   const xPool = (id) => pool(id, true).filter(([k]) => iniOf(k));
   const xRangeBar = (cur) => `<div class="ranges">${RANGES.filter((r) => r.id !== 'fin' && xPool(r.id).length >= 4).map((r) =>
     `<button class="rg ${r.id === cur ? 'sel' : ''}" data-range="${r.id}">${r.name}</button>`).join('')}</div>`;
-  const finKey = (f, t) => (f === 'ü' ? 'v' : f) + t;
-  const recFin = (f, t) => { if (REC.has(finKey(f, t))) playFile(finKey(f, t), () => {}); };
   /* 容易混的声母 */
   const CONFUSE = { b: ['p', 'd'], p: ['b', 't'], d: ['t', 'b'], t: ['d', 'p'], m: ['n'], n: ['l', 'm'], l: ['n', 'r'], f: ['h'], g: ['k'], k: ['g', 'h'], h: ['f', 'k'],
     j: ['zh', 'q', 'x'], q: ['ch', 'j', 'x'], x: ['sh', 'j', 'q'], zh: ['j', 'ch', 'sh'], ch: ['q', 'zh', 'sh'], sh: ['x', 'zh', 'ch'], r: ['l'] };
@@ -1587,15 +1585,14 @@
       ${memoStage.replace('class="stagebox"', 'class="stagebox xm-fire"').replace('class="mgrid"', 'class="mgrid xm-socks"')}`,
     mount(r) {
       const split = () => store.get('socksM', 'split') === 'split';
-      const spell = ([k, t]) => { recLetter(iniOf(k)); later(() => recFin(finOf(k), t), 650); };
       memoEngine(r, {
         p: 'socks', defT: 2,
         back: `<span class="xm-sock">${fl('🧦')}</span>`,
         items: () => shuffle(xPool(store.get('socksR', 'all'))),
         face: ([k, t], side) => (side || !split() ? `<span class="py">${show(k, t)}</span>`
           : `<span class="py xm-split">${iniOf(k)}<i>+</i>${MARKS[finOf(k)][t - 1]}</span>`),
-        sound: (it, side) => (side || !split() ? recSyl(...it) : spell(it)),
-        match: (it) => { if (!split()) return cheer('good') || beep(true); beep(true); later(() => spell(it), 500); later(() => recSyl(...it), 1900); },
+        /* 两只袜子都直接读整个音节（不分开读声母、韵母） */
+        sound: (it) => recSyl(...it),
         empty: () => tx('这一组还没有足够的老师录音'),
       });
     },
@@ -1832,8 +1829,10 @@
   document.documentElement.lang = { zh: 'zh-CN', da: 'da', en: 'en' }[LANG];
   const topBar = $('.top-in');
   if (topBar) {
-    topBar.insertAdjacentHTML('beforeend', `<label class="langsel" title="${tx('语言')}">${ic('world')}<select id="lang" aria-label="${tx('语言')}">${[['zh', '中文'], ['da', 'Dansk'], ['en', 'English']]
-      .map(([v, n]) => `<option value="${v}" ${v === LANG ? 'selected' : ''}>${n}</option>`).join('')}</select>${ic('chevron-down')}</label>`);
+    /* 透明的下拉框盖住整个按钮：点按钮上任何地方都能一次打开 */
+    const LANGS = [['zh', '中文'], ['da', 'Dansk'], ['en', 'English']];
+    topBar.insertAdjacentHTML('beforeend', `<div class="langsel" title="${tx('语言')}">${ic('world')}<span class="lcur">${LANGS.find(([v]) => v === LANG)[1]}</span>${ic('chevron-down')}<select id="lang" aria-label="${tx('语言')}">${LANGS
+      .map(([v, n]) => `<option value="${v}" ${v === LANG ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`);
     $('#lang').addEventListener('change', (e) => { store.set('lang', e.target.value); location.reload(); });
   }
   window.addEventListener('hashchange', route);
