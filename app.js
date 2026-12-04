@@ -1742,7 +1742,7 @@
     if (!c) return '<section class="card"><h2>' + tx('汉字') + '</h2><p class="muted">' + tx('还没有学汉字') + '</p></section>';
     const info = HANZI[c] || ['', []], pair = (window.HANZI_PAIRS || []).find((pr) => pr.includes(c));
     return `<section class="card hz-page"><div class="head-row"><h2>${tx('汉字卡')}</h2><small class="muted">${tx('每周一个字 · Ugens tegn')}</small></div>
-      <div class="ranges">${all.map((x) => `<a class="rg hzc ${x === c ? 'sel' : ''}" href="#hanzi/${encodeURIComponent(x)}">${x}${when[x] ? `<small>${when[x]}</small>` : ''}</a>`).join('')}</div>
+      <div class="ranges">${all.map((x) => `<a class="rg hzc ${x === c ? 'sel' : ''}" href="#hanzi/${encodeURIComponent(x)}">${x}</a>`).join('')}</div>
       <div class="hz-main"><div class="tzg"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="1" y="1" width="98" height="98"/><path d="M50 1V99M1 50H99M1 1L99 99M99 1L1 99"/></svg><div id="hw"></div><div class="hz-fb" id="hzfb">${c}</div></div>
         <div class="hz-side"><div class="hz-py py">${info[0]}</div>
           <ol class="strokes" id="sl">${info[1].map((n, i) => `<li data-i="${i}"><b>${i + 1}</b>${n}</li>`).join('')}</ol>
@@ -1793,7 +1793,7 @@
       <li>${tx('孩子能听懂中文是很大的优势：拼出一个音节，就问“这是哪个词里的音？”')}</li>
       <li>${tf('可以用 {0} 和 {1} 在家练。游戏里只播放老师的录音；拼音表里还没有录音的音节由浏览器朗读，个别声调可能不准，以老师课上读音为准。', `<a href="#chart">${tx('拼音表')}</a>`, `<a href="#games/listen">${tx('听音找飞机')}</a>`)}</li></ul></div>
     ${WEEKS.slice().reverse().map((w) => `<article class="card week ${w === nextWeek && w.date >= today ? 'now' : ''}">
-      <div class="wd">${w === nextWeek && w.date >= today ? '<span class="badge">' + tx('下一次课') + '</span>' : ''}${w.hanzi ? ` <a class="hz" href="#hanzi/${encodeURIComponent(w.hanzi)}">${tx('汉字')} ${w.hanzi}</a>` : ''}</div>
+      <div class="wd">${w.hanzi ? ` <a class="hz" href="#hanzi/${encodeURIComponent(w.hanzi)}">${tx('汉字')} ${w.hanzi}</a>` : ''}</div>
       <h3>${w.title}</h3>
       ${w.learn.length ? `<div class="chips">${w.learn.map((x) => `<button class="chip" data-l="${x}"><span class="py">${x}</span>${LETTER[x] ? ` <small>${LETTER[x][1]}</small>` : ''}</button>`).join('')}</div>` : ''}
       <div class="cols"><div><h4>${tx('课上')}</h4><ul>${w.points.map((p) => `<li>${p}</li>`).join('')}</ul></div>
