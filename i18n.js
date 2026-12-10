@@ -7,7 +7,6 @@ window.I18N = {
   '首页': ['Forside', 'Home'], '课堂': ['Undervisning', 'Class'], '游戏': ['Spil', 'Games'], '拼音表': ['Pinyin-tavle', 'Pinyin chart'],
   '汉字': ['Tegn', 'Characters'], '家长': ['Forældre', 'Parents'], '资源库': ['Materialer', 'Resources'],
   '游戏播放老师录音 · 其他读音以老师课上为准': ['Spillene bruger lærerens egne optagelser · ellers gælder lærerens udtale i timen', 'Games use the teacher\'s own recordings · otherwise follow the teacher\'s pronunciation in class'],
-  '拼音识字班B': ['Pinyin-klasse B', 'Pinyin class B'],
   '语言': ['Sprog', 'Language'],
   '读音暂用浏览器朗读，以老师课上读音为准': ['Udtalen læses foreløbig op af browseren – følg lærerens udtale i timen', 'Pronunciation is read by the browser for now – follow the teacher in class'],
 

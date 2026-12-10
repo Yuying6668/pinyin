@@ -7,7 +7,7 @@
    3. files 里写这周的资料：['显示名字', 'res/文件夹/文件名.pdf']
    ========================================================= */
 
-window.SITE = { title: '拼音小飞机', className: '拼音识字班B' };
+window.SITE = { title: '拼音小飞机' };
 
 window.WEEKS = [
   { date: '2026-08-22', title: '单韵母 a o e', learn: ['a', 'o', 'e'],

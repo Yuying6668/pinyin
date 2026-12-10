@@ -211,7 +211,7 @@
     const upcoming = nextWeek.date >= today;
     return `
     <section class="hero"><div>
-      <div class="eyebrow">${tx(SITE.className)} · PINYIN FOR KIDS · DANMARK</div>
+      <div class="eyebrow">PINYIN FOR KIDS · DANMARK</div>
       <h1>YY <span>Chinese</span></h1>
       <p>${tx('和小Y一起，飞过每一个拼音站。')}<br>${tx('课堂上投影，回家也能练。')}</p>
       <div class="cta"><a class="go" href="#tools">${ic('presentation')}${tx('开始上课')}</a><a class="go ghost" href="#parents">${ic('home-heart')}${tx('家长专区')}</a></div></div>
