@@ -622,7 +622,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     const gcs = $$('.gc');
     for (let i = 0; i < gcs.length; i++) { gcs[i].classList.add('lit'); sfx.chime(i + 2); await sleep(RM ? 40 : 320); if (my !== run) return; }
     burst(); built = true; $('#bGame').disabled = false;
-    playRec('fb-xmas');
+    playRec(['xmas-zhufu', 'fb-xmas']);
   }
 
   /* ---------- 点彩球、点礼物 ---------- */
