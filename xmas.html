@@ -152,6 +152,20 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
 .topstar.mega svg{animation:mega 1.7s cubic-bezier(.3,1.2,.5,1)}
 @keyframes rot{to{transform:rotate(360deg) scale(var(--rs,1))}}
 @keyframes mega{0%{transform:scale(1)}22%{transform:scale(3.4) rotate(-18deg)}45%{transform:scale(2.7) rotate(12deg)}65%{transform:scale(2.9) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}
+.topstar.lvmode svg{filter:grayscale(calc(1 - var(--lv,0))) brightness(calc(.72 + .45 * var(--lv,0))) drop-shadow(0 0 calc(var(--lv,0) * 3.5cqw) rgba(255,214,110,.95));transition:filter .6s}
+.topstar.lvmode .rays{opacity:calc(var(--lv,0) * .75);transform:scale(calc(.25 + var(--lv,0) * .6))}
+.topstar.lvmode .halo{opacity:calc(var(--lv,0) * .85)}
+.topstar.pulse svg{animation:pulse2 .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pulse2{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}70%{transform:scale(.95) rotate(4deg)}100%{transform:scale(1)}}
+.topstar.max{z-index:30}
+.topstar.max svg{animation:maxin 1s cubic-bezier(.3,1.4,.5,1) forwards,breathe 2.2s ease-in-out 1s infinite;filter:drop-shadow(0 0 4cqw rgba(255,220,120,1))}
+.topstar.max .rays{opacity:1;transform:scale(1.5)}
+.topstar.max .halo{opacity:1;transform:scale(1.4)}
+@keyframes maxin{0%{transform:scale(1)}100%{transform:scale(1.9)}}
+@keyframes breathe{0%,100%{transform:scale(1.9) rotate(0)}50%{transform:scale(2.15) rotate(8deg)}}
+.tapcue{position:absolute;left:59%;top:7.3%;transform:translateY(-50%);z-index:6;background:var(--terra);color:#fff;font-weight:900;font-size:3.2cqw;padding:.8cqw 2.4cqw;border-radius:999px;white-space:nowrap;box-shadow:0 1cqw 2cqw rgba(217,115,78,.35);pointer-events:none;animation:cue 1.4s ease-in-out infinite;display:none}
+.tapcue.on{display:block}
+@keyframes cue{50%{transform:translateY(-50%) translateX(1cqw) scale(1.06)}}
 #flash{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,12%),rgba(255,246,214,.95),rgba(255,214,110,.35) 30%,rgba(255,214,110,0) 70%)}
 #flash.on{animation:flash 1.3s ease-out}
 @keyframes flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
@@ -274,6 +288,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     <div class="center">
       <svg class="tree" id="tree" viewBox="0 0 600 760" aria-hidden="true"></svg>
       <div id="orn"></div>
+      <div class="tapcue" id="tapcue">👈 <span id="tapcueT">点一下星星</span></div>
       <button class="topstar" id="topstar" aria-label="星星"><span class="rays"></span><span class="halo"></span><svg viewBox="-50 -50 100 100"><path id="starpath" fill="#E3B23C" stroke="#C9971E" stroke-width="3" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="door L">
@@ -349,7 +364,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     '，仔细听！': [' – lyt godt efter!', ' – listen carefully!'], '点“听一听”': ['Tryk på „Lyt“', 'Press "Listen"'],
     '赢啦！': ['vinder!', 'wins!'], '平局！': ['Uafgjort!', 'It\'s a tie!'], '再玩一次': ['Spil igen', 'Play again'], '关闭': ['Luk', 'Close'],
     '圣诞树亮啦！': ['Juletræet lyser!', 'The tree is lit!'], '几个小朋友？': ['Hvor mange børn?', 'How many children?'], '每人上来点一个彩球': ['Hvert barn tænder én kugle', 'Each child lights one bauble'],
-    '每人点一个': ['Én hver', 'One each'], '分队比赛': ['Hold mod hold', 'Teams'], '第 {0} 位小朋友': ['Barn nr. {0}', 'Child no. {0}'], '，请上来！': [' – kom op!', ' – come up!'], '读一读': ['Lyt', 'Listen'],
+    '每人点一个': ['Én hver', 'One each'], '每人点一下星星': ['Alle trykker på stjernen', 'Everyone taps the star'], '不放拼音，每位小朋友上来点一下，星星就亮一点': ['Ingen lyd – hvert barn trykker én gang, og stjernen lyser lidt mere', 'No sound – each child taps once and the star gets a little brighter'],
+    '，点一下星星！': [' – tryk på stjernen!', ' – tap the star!'], '点一下星星': ['Tryk på stjernen', 'Tap the star'], '分队比赛': ['Hold mod hold', 'Teams'], '第 {0} 位小朋友': ['Barn nr. {0}', 'Child no. {0}'], '，请上来！': [' – kom op!', ' – come up!'], '读一读': ['Lyt', 'Listen'],
   };
   const LANGS = ['zh', 'da', 'en'];
   let LANG = store.get('lang', 'zh'); if (!LANGS.includes(LANG)) LANG = 'zh';
@@ -757,12 +773,12 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     const seg = (key, vals, lab) => vals.map((v) => `<button data-${key}="${v}" class="${gOpt[key] === v ? 'sel' : ''}">${lab ? lab(v) : v}</button>`).join('');
     const body = gOpt.mode === 'solo'
       ? `<div class="opt"><div class="lab">${tx('几个小朋友？')}</div><div class="seg grid12">${seg('p', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])}</div>
-         <div class="hint2">${tx('每人上来点一个彩球')}</div></div>`
+         <div class="hint2">${tx('不放拼音，每位小朋友上来点一下，星星就亮一点')}</div></div>`
       : `<div class="opt"><div class="lab">${tx('几个队？')}</div><div class="seg">${seg('n', [2, 3, 4])}</div></div>
          <div class="opt"><div class="lab">${tx('几个彩球？')}</div><div class="seg">${seg('k', [12, 24])}</div></div>`;
     openSheet(`<div class="panel setup"><button class="x" data-close aria-label="${tx('关闭')}"><i class="ti ti-x"></i></button>
       <h2>🎄 ${tx('点亮圣诞树')}</h2>
-      <div class="seg mode">${seg('mode', ['solo', 'team'], (v) => (v === 'solo' ? '🙋 ' + tx('每人点一个') : '🏁 ' + tx('分队比赛')))}</div>
+      <div class="seg mode">${seg('mode', ['solo', 'team'], (v) => (v === 'solo' ? '⭐ ' + tx('每人点一下星星') : '🏁 ' + tx('分队比赛')))}</div>
       ${body}
       <button class="go" data-start><i class="ti ti-player-play"></i>${tx('开始')}</button></div>`, (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -771,8 +787,48 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
       if ('start' in b.dataset) { store.set('xmas-game', gOpt); closeSheet(); startGame(); }
     });
   }
+  function startTap() {
+    const n = gOpt.p;
+    game = { solo: true, tap: true, total: n, n: 1, sc: [0], turn: 0, done: 0, res: [], left: new Set([0]), lock: false,
+      lightOrder: shuffle(balls.map((_, i) => i)) };
+    balls.forEach((b) => { b.classList.remove('glow', 'blink', 'pearl'); b.classList.add('off'); });
+    topstar.classList.remove('shine', 'rayon', 'dim', 'max', 'mega'); topstar.classList.add('in', 'lvmode'); topstar.style.setProperty('--lv', 0);
+    $('#bGame').hidden = true; $('#bReplay').hidden = true; $('#bListen').hidden = true; $('#bEnd').hidden = false;
+    $('#tapcue').classList.add('on'); $('#tapcueT').textContent = tx('点一下星星');
+    $('#hud').classList.add('on'); renderHud(tf('第 {0} 位小朋友', 1) + tx('，点一下星星！'));
+  }
+  async function tapStar() {
+    const g = game; if (!g || !g.tap || g.lock || g.done >= g.total) return;
+    g.lock = true; ac();
+    const k = g.done, lv = (k + 1) / g.total;
+    g.res[k] = 'ok'; g.done++;
+    topstar.style.setProperty('--lv', lv.toFixed(3));
+    topstar.classList.remove('pulse'); void topstar.offsetWidth; topstar.classList.add('pulse');
+    const r = topstar.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 16 + Math.round(lv * 30));
+    const sc = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98]; const t = AC.currentTime;
+    bell(N(sc[Math.min(11, Math.round(lv * 11))]), t, 1.2, 0.12, sfxBus); bell(N(sc[Math.min(11, Math.round(lv * 11))] + 12), t + 0.06, 0.9, 0.05, sfxBus);
+    for (let j = 0; j < 4; j++) jingle(t + j * 0.05, 0.08, sfxBus);
+    /* 树上的彩球也跟着亮一部分 */
+    const upto = Math.round(lv * balls.length), from = Math.round((k / g.total) * balls.length);
+    for (let j = from; j < upto; j++) { const bi = g.lightOrder[j], b = balls[bi]; setTimeout(() => { if (game !== g) return; b.classList.remove('off'); hitBall(b); const br = b.getBoundingClientRect(); sparkleAt(br.left + br.width / 2, br.top + br.height / 2, 6); }, 120 + (j - from) * 90); }
+    if (g.done >= g.total) {
+      $('#tapcue').classList.remove('on'); renderHud(tx('圣诞树亮啦！'));
+      await sleep(700); if (game !== g) return;
+      topstar.classList.remove('lvmode', 'pulse');
+      await starShow(); if (game !== g) return;
+      topstar.classList.add('max');
+      if (!RM) { const plan = [[0, 0.2, 0.18], [350, 0.8, 0.15], [700, 0.35, 0.1], [1000, 0.65, 0.12], [1300, 0.1, 0.25], [1600, 0.9, 0.22], [1900, 0.5, 0.08], [2300, 0.25, 0.2], [2600, 0.75, 0.18], [3000, 0.5, 0.12]];
+        plan.forEach(([ms, fx, fy]) => setTimeout(() => { if (game === g) rocket(fx * W, fy * H + rnd(-20, 20)); }, ms)); setTimeout(() => { if (game === g) burst(200); }, 1500); }
+      playRec(['xmas-zhufu', 'fb-xmas', 'fb-ying']);
+      $('#bEnd').innerHTML = `<i class="ti ti-check"></i><span>${tx('关闭')}</span>`;
+      return;
+    }
+    renderHud(tf('第 {0} 位小朋友', g.done + 1) + tx('，点一下星星！'));
+    await sleep(800); if (game === g) g.lock = false;
+  }
   function startGame() {
-    const solo = gOpt.mode === 'solo', cnt = solo ? gOpt.p : gOpt.k;
+    if (gOpt.mode === 'solo') return startTap();
+    const solo = false, cnt = gOpt.k;
     const ids = shuffle(balls.map((_, i) => i)).slice(0, cnt);
     game = { solo, total: cnt, n: solo ? 1 : gOpt.n, sc: Array(solo ? 1 : gOpt.n).fill(0), turn: 0, done: 0, res: [], left: new Set(ids), target: null, tries: 0, busy: false };
     balls.forEach((b, i) => { b.classList.remove('glow', 'blink'); b.classList.toggle('off', game.left.has(i)); b.classList.toggle('pearl', !game.left.has(i)); });
@@ -787,7 +843,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     if (game.solo) {
       $('#chips').innerHTML = `<span class="kids">${Array.from({ length: game.total }, (_, i) => {
         const r = game.res[i]; const col = r ? BCOL[i % BCOL.length][0] : '';
-        return `<i class="kid ${r === 'ok' ? 'ok' : r === 'miss' ? 'miss' : ''} ${i === game.done && game.left.size ? 'now' : ''}" style="${col ? '--c:' + col : ''}">${r === 'ok' ? '★' : i + 1}</i>`;
+        return `<i class="kid ${r === 'ok' ? 'ok' : r === 'miss' ? 'miss' : ''} ${i === game.done && game.done < game.total ? 'now' : ''}" style="${col ? '--c:' + col : ''}">${r === 'ok' ? '★' : i + 1}</i>`;
       }).join('')}</span>`;
     } else {
       $('#chips').innerHTML = TEAMS.slice(0, game.n).map(([nm, c], i) => `<span class="tsc ${game.turn === i ? 'on' : ''}" style="--c:${c}"><i></i>${tx(nm)} <b>${game.sc[i]}</b></span>`).join('');
@@ -862,6 +918,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
   }
   function endGame(silent) {
     game = null;
+    topstar.classList.remove('lvmode', 'max', 'pulse'); topstar.style.removeProperty('--lv'); $('#tapcue').classList.remove('on');
+    $('#bEnd').innerHTML = `<i class="ti ti-x"></i><span data-t="结束游戏">${tx('结束游戏')}</span>`;
     balls.forEach((b, i) => { b.classList.remove('off', 'pearl', 'glow', 'blink'); const col = BCOL[i % BCOL.length]; b.style.setProperty('--c', col[0]); b.style.setProperty('--c2', col[1]); });
     $('#hud').classList.remove('on');
     $('#bGame').hidden = false; $('#bReplay').hidden = false; $('#bListen').hidden = true; $('#bEnd').hidden = true;
@@ -880,6 +938,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
       const b = e.target.closest('.ball'), g = e.target.closest('.gift');
       if (e.target.closest('input')) return;
       if (!opened) { openCard(); return; }
+      if (game && game.tap) { tapStar(); return; }
       if (b && b.classList.contains('in')) onBall(b);
       else if (g && g.classList.contains('in')) onGift(g);
       else if (e.target.closest('#topstar') && topstar.classList.contains('in') && !game) { topstar.classList.remove('spin'); void topstar.offsetWidth; topstar.classList.add('spin'); sfx.star(); const r = topstar.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 24); }
@@ -897,7 +956,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     addEventListener('keydown', (e) => {
       if (e.target.closest && e.target.closest('input')) return;
       if ($('#sheet').classList.contains('on')) { if (e.key === 'Escape') closeSheet(); return; }
-      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (!opened) openCard(); else if (game) { ac(); listen(); } }
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (!opened) openCard(); else if (game && game.tap) tapStar(); else if (game) { ac(); listen(); } }
       else if (e.key === 'm' || e.key === 'M') { ac(); setMusic(!musicOn); }
       else if (e.key === 'f' || e.key === 'F') $('#bFull').click();
     });
