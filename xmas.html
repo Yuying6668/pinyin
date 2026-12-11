@@ -243,6 +243,11 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
 .lines{flex:1;display:grid;grid-template-rows:repeat(12,1fr);min-height:0}
 .lines input{width:100%;min-width:0;border:0;border-bottom:2px solid #E2D8C8;background:transparent;outline:none;text-align:center;font:700 20px var(--cn);color:var(--ink);padding:0 .2rem;user-select:text;-webkit-user-select:text}
 .lines input:focus{border-bottom-color:var(--terra)}
+/* 点灯游戏：轮到的名字放大、发光；点过的名字变淡 */
+.lines input{transition:transform .35s cubic-bezier(.3,1.4,.5,1),color .3s,background .3s,opacity .3s;position:relative}
+.lines input.now{transform:scale(1.32);color:var(--terra-d);font-weight:900;background:linear-gradient(90deg,transparent,rgba(227,178,60,.35) 20%,rgba(227,178,60,.35) 80%,transparent);border-bottom-color:var(--terra);z-index:1;animation:kidNow 1.4s ease-in-out infinite}
+.lines input.done{opacity:.45}
+@keyframes kidNow{50%{transform:scale(1.42)}}
 
 /* 弹出层 */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(15,21,38,.55);backdrop-filter:blur(3px);display:none;place-items:center}
@@ -412,7 +417,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     '赢啦！': ['vinder!', 'wins!'], '平局！': ['Uafgjort!', 'It\'s a tie!'], '再玩一次': ['Spil igen', 'Play again'], '关闭': ['Luk', 'Close'],
     '圣诞树亮啦！': ['Juletræet lyser!', 'The tree is lit!'], '几个小朋友？': ['Hvor mange børn?', 'How many children?'], '每人上来点一个彩球': ['Hvert barn tænder én kugle', 'Each child lights one bauble'],
     '每人点一个': ['Én hver', 'One each'], '每人点一下星星': ['Alle trykker på stjernen', 'Everyone taps the star'], '不放拼音，每位小朋友上来点一下，星星就亮一点': ['Ingen lyd – hvert barn trykker én gang, og stjernen lyser lidt mere', 'No sound – each child taps once and the star gets a little brighter'],
-    '，点一下星星！': [' – tryk på stjernen!', ' – tap the star!'], '点一下星星': ['Tryk på stjernen', 'Tap the star'], '一行一个名字，不会保存': ['Ét navn pr. linje – gemmes ikke', 'One name per line – not saved'], '分队比赛': ['Hold mod hold', 'Teams'], '第 {0} 位小朋友': ['Barn nr. {0}', 'Child no. {0}'], '，请上来！': [' – kom op!', ' – come up!'], '读一读': ['Lyt', 'Listen'],
+    '，点一下星星！': [' – tryk på stjernen!', ' – tap the star!'], '{0}小朋友': ['{0}', '{0}'], '点一下星星': ['Tryk på stjernen', 'Tap the star'], '一行一个名字，不会保存': ['Ét navn pr. linje – gemmes ikke', 'One name per line – not saved'], '分队比赛': ['Hold mod hold', 'Teams'], '第 {0} 位小朋友': ['Barn nr. {0}', 'Child no. {0}'], '，请上来！': [' – kom op!', ' – come up!'], '读一读': ['Lyt', 'Listen'],
   };
   const LANGS = ['zh', 'da', 'en'];
   let LANG = store.get('lang', 'zh'); if (!LANGS.includes(LANG)) LANG = 'zh';
@@ -733,6 +738,15 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   }
   /* 长卷：固定 12 行，每行一个名字，名字长就这一行字缩小 */
   const nameInputs = () => $$('#nameLines input');
+  /* 点灯游戏：按长卷里写好的名字，一个一个叫上来（没写名字的位置用“第 N 位小朋友”） */
+  const filledInputs = () => nameInputs().filter((i) => i.value.trim());
+  const kidName = (k) => { const el = filledInputs()[k]; return el ? tf('{0}小朋友', el.value.trim()) : tf('第 {0} 位小朋友', k + 1); };
+  function markKid(k) {
+    const list = filledInputs();
+    nameInputs().forEach((i) => i.classList.remove('now', 'done'));
+    if (k == null) return;
+    list.forEach((el, j) => { if (j < k) el.classList.add('done'); else if (j === k) el.classList.add('now'); });
+  }
   function fitLine(el) {
     const h = el.clientHeight; if (!h) return;
     let fs = Math.min(34, h * 0.62); el.style.fontSize = fs + 'px';
@@ -903,6 +917,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   let game = null;
   let gOpt = Object.assign({ mode: 'solo', p: 12, n: 4, k: 12 }, store.get('xmas-game', {}));
   function setupGame() {
+    { const nn = filledInputs().length; if (nn >= 1 && nn <= 12) gOpt.p = nn; } /* 写了几个名字，就默认几个小朋友 */
     const seg = (key, vals, lab) => vals.map((v) => `<button data-${key}="${v}" class="${gOpt[key] === v ? 'sel' : ''}">${lab ? lab(v) : v}</button>`).join('');
     const body = gOpt.mode === 'solo'
       ? `<div class="opt"><div class="lab">${tx('几个小朋友？')}</div><div class="seg grid12">${seg('p', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])}</div>
@@ -930,7 +945,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     $('#bGame').hidden = true; $('#bReplay').hidden = true; $('#bListen').hidden = true; $('#bEnd').hidden = false;
     $('#tapcue').classList.add('on'); $('#tapcueT').textContent = tx('点一下星星');
     document.body.classList.add('tapping'); bigStar.classList.remove('max', 'pulse'); bigStar.style.setProperty('--lv', 0);
-    $('#hud').classList.add('on'); document.body.classList.add('gaming'); layout(); renderHud(tf('第 {0} 位小朋友', 1) + '\n👆 ' + tx('点一下星星') + '!');
+    $('#hud').classList.add('on'); document.body.classList.add('gaming'); layout(); markKid(0); renderHud(kidName(0) + '\n👆 ' + tx('点一下星星') + '!');
   }
   async function tapStar() {
     const g = game; if (!g || !g.tap || g.lock || g.done >= g.total) return;
@@ -949,6 +964,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     const upto = Math.round(lv * balls.length), from = Math.round((k / g.total) * balls.length);
     for (let j = from; j < upto; j++) { const bi = g.lightOrder[j], b = balls[bi]; setTimeout(() => { if (game !== g) return; b.classList.remove('off'); hitBall(b); const br = b.getBoundingClientRect(); sparkleAt(br.left + br.width / 2, br.top + br.height / 2, 6); }, 120 + (j - from) * 90); }
     if (g.done >= g.total) {
+      markKid(null);
       $('#tapcue').classList.remove('on'); renderHud(tx('圣诞树亮啦！'));
       await sleep(700); if (game !== g) return;
       topstar.classList.remove('lvmode', 'pulse');
@@ -961,7 +977,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
       $('#bEnd').innerHTML = `<i class="ti ti-check"></i><span>${tx('关闭')}</span>`;
       return;
     }
-    renderHud(tf('第 {0} 位小朋友', g.done + 1) + '\n👆 ' + tx('点一下星星') + '!');
+    markKid(g.done); renderHud(kidName(g.done) + '\n👆 ' + tx('点一下星星') + '!');
     await sleep(800); if (game === g) g.lock = false;
   }
   function startGame() {
@@ -975,7 +991,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     $('#bGame').hidden = true; $('#bReplay').hidden = true; $('#bListen').hidden = false; $('#bEnd').hidden = false;
     $('#hud').classList.add('on'); document.body.classList.add('gaming'); layout(); renderHud(turnMsg(false));
   }
-  const who = () => (game.solo ? tf('第 {0} 位小朋友', game.done + 1) : tx(TEAMS[game.turn][0]));
+  const who = () => (game.solo ? kidName(game.done) : tx(TEAMS[game.turn][0]));
   const turnMsg = (listening) => (listening ? who() + tx('，仔细听！') : who() + tx('，请上来！') + '\n' + tx('点“听一听”'));
   function renderHud(msg) {
     if (!game) return;
@@ -1057,7 +1073,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     $('#sheet').addEventListener('click', function h() { if (!$('#sheet').classList.contains('on')) { $('#sheet').removeEventListener('click', h); if (game === g && !game.left.size) endGame(); } });
   }
   function endGame(silent) {
-    game = null; setTimeout(syncTrack, 0);
+    game = null; markKid(null); setTimeout(syncTrack, 0);
     topstar.classList.remove('lvmode', 'max', 'pulse'); topstar.style.removeProperty('--lv'); $('#tapcue').classList.remove('on');
     $('#bEnd').innerHTML = `<i class="ti ti-x"></i><span data-t="结束游戏">${tx('结束游戏')}</span>`;
     balls.forEach((b, i) => { b.classList.remove('off', 'pearl', 'glow', 'blink'); const col = BCOL[i % BCOL.length]; b.style.setProperty('--c', col[0]); b.style.setProperty('--c2', col[1]); });
