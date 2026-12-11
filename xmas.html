@@ -137,6 +137,24 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
 .topstar.shine svg{animation:shine 1.6s ease-in-out infinite}
 @keyframes shine{0%,100%{filter:drop-shadow(0 0 .6cqw rgba(227,178,60,.6))}50%{filter:drop-shadow(0 0 3.5cqw rgba(255,214,110,1))}}
 .topstar.dim svg path{fill:#C9BFAE}
+.topstar svg{position:relative;z-index:2}
+.rays{position:absolute;left:50%;top:50%;width:520%;height:520%;margin:-260% 0 0 -260%;border-radius:50%;z-index:0;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity 1.2s,transform 1.4s cubic-bezier(.3,1.3,.5,1);
+  background:repeating-conic-gradient(from 0deg,rgba(255,224,130,.75) 0deg 5deg,rgba(255,224,130,0) 5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.6) 28%,transparent 62%);mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.6) 28%,transparent 62%);animation:rot 16s linear infinite}
+@supports (rotate:1deg){.rays{animation:rot2 16s linear infinite}}
+@keyframes rot2{to{rotate:360deg}}
+.halo{position:absolute;left:50%;top:50%;width:300%;height:300%;margin:-150% 0 0 -150%;border-radius:50%;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(circle,rgba(255,240,190,.95) 0,rgba(255,214,110,.55) 22%,rgba(255,214,110,0) 62%)}
+.topstar.rayon .rays{opacity:.55;transform:scale(.55)}
+.topstar.rayon .halo{opacity:.55}
+.topstar.mega{z-index:30}
+.topstar.mega .rays{opacity:1;transform:scale(1.25)}
+.topstar.mega .halo{opacity:1}
+.topstar.mega svg{animation:mega 1.7s cubic-bezier(.3,1.2,.5,1)}
+@keyframes rot{to{transform:rotate(360deg) scale(var(--rs,1))}}
+@keyframes mega{0%{transform:scale(1)}22%{transform:scale(3.4) rotate(-18deg)}45%{transform:scale(2.7) rotate(12deg)}65%{transform:scale(2.9) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}
+#flash{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,12%),rgba(255,246,214,.95),rgba(255,214,110,.35) 30%,rgba(255,214,110,0) 70%)}
+#flash.on{animation:flash 1.3s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
 .topstar.spin svg{animation:spin 1s cubic-bezier(.3,1.4,.5,1)}
 @keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.3)}100%{transform:rotate(360deg) scale(1)}}
 
@@ -176,6 +194,15 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
 .panel{background:var(--cream);border-radius:28px;padding:2rem 2.4rem;box-shadow:0 30px 60px rgba(0,0,0,.4);text-align:center;position:relative;animation:pp .4s cubic-bezier(.3,1.5,.5,1)}
 @keyframes pp{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
 .panel h2{margin:0 0 1.2rem;font-size:1.6rem;font-weight:900}
+.seg.mode button{min-width:9rem;font:700 1.05rem var(--cn)}
+.seg.grid12{display:inline-grid;grid-template-columns:repeat(6,3.4rem)}
+.seg.grid12 button{min-width:0}
+.hint2{color:var(--muted);font-size:.95rem;margin-top:.5rem}
+.kids{display:flex;gap:.35rem;background:rgba(251,247,240,.95);border-radius:999px;padding:.35rem .5rem}
+.kid{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;font:700 .95rem var(--py);font-style:normal;color:var(--muted);background:#EFE7DA;transition:transform .25s}
+.kid.now{background:var(--terra);color:#fff;transform:scale(1.25);box-shadow:0 0 0 3px rgba(217,115,78,.3)}
+.kid.ok{background:var(--c);color:#fff;font-size:1.1rem}
+.kid.miss{background:#E7DFD3;color:#B5AB9B}
 .panel .x{position:absolute;right:14px;top:12px;width:2.6rem;height:2.6rem;border-radius:50%;font-size:1.4rem;color:var(--ink2)}
 .panel .x:hover{background:#EFE7DA}
 .opt{margin:1rem 0}
@@ -247,7 +274,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     <div class="center">
       <svg class="tree" id="tree" viewBox="0 0 600 760" aria-hidden="true"></svg>
       <div id="orn"></div>
-      <button class="topstar" id="topstar" aria-label="星星"><svg viewBox="-50 -50 100 100"><path id="starpath" fill="#E3B23C" stroke="#C9971E" stroke-width="3" stroke-linejoin="round"/></svg></button>
+      <button class="topstar" id="topstar" aria-label="星星"><span class="rays"></span><span class="halo"></span><svg viewBox="-50 -50 100 100"><path id="starpath" fill="#E3B23C" stroke="#C9971E" stroke-width="3" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="door L">
       <div class="face out" data-cover></div>
@@ -293,6 +320,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
 </div>
 
 <div class="sheet" id="sheet"></div>
+<div id="flash"></div>
 <canvas id="fx"></canvas>
 
 <script src="audio/recorded.js?v=20261125c"></script>
@@ -320,11 +348,13 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     '开始': ['Start', 'Start'], '红队': ['Rødt hold', 'Red team'], '黄队': ['Gult hold', 'Yellow team'], '蓝队': ['Blåt hold', 'Blue team'], '绿队': ['Grønt hold', 'Green team'],
     '，仔细听！': [' – lyt godt efter!', ' – listen carefully!'], '点“听一听”': ['Tryk på „Lyt“', 'Press "Listen"'],
     '赢啦！': ['vinder!', 'wins!'], '平局！': ['Uafgjort!', 'It\'s a tie!'], '再玩一次': ['Spil igen', 'Play again'], '关闭': ['Luk', 'Close'],
-    '圣诞树亮啦！': ['Juletræet lyser!', 'The tree is lit!'], '读一读': ['Lyt', 'Listen'],
+    '圣诞树亮啦！': ['Juletræet lyser!', 'The tree is lit!'], '几个小朋友？': ['Hvor mange børn?', 'How many children?'], '每人上来点一个彩球': ['Hvert barn tænder én kugle', 'Each child lights one bauble'],
+    '每人点一个': ['Én hver', 'One each'], '分队比赛': ['Hold mod hold', 'Teams'], '第 {0} 位小朋友': ['Barn nr. {0}', 'Child no. {0}'], '，请上来！': [' – kom op!', ' – come up!'], '读一读': ['Lyt', 'Listen'],
   };
   const LANGS = ['zh', 'da', 'en'];
   let LANG = store.get('lang', 'zh'); if (!LANGS.includes(LANG)) LANG = 'zh';
   const tx = (s) => (LANG === 'zh' || !T[s] ? s : T[s][LANG === 'da' ? 0 : 1] || s);
+  const tf = (s, ...a) => tx(s).replace(/\{(\d)\}/g, (_, i) => a[i]);
   function applyLang() {
     $$('[data-t]').forEach((el) => { el.textContent = tx(el.dataset.t); });
     $('#langLab').textContent = { zh: '中', da: 'DA', en: 'EN' }[LANG];
@@ -521,6 +551,27 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     star() { if (!ac()) return; const t = AC.currentTime; [79, 84, 88, 91, 96].forEach((m, i) => bell(N(m), t + i * 0.07, 1.1, 0.07, sfxBus)); },
     ok() { if (!ac()) return; const t = AC.currentTime; [76, 81, 88].forEach((m, i) => bell(N(m), t + i * 0.08, 0.8, 0.1, sfxBus)); },
     bad() { if (!ac()) return; const t = AC.currentTime; pluck(N(55), t, 0.25, 0.14, sfxBus, 'sine'); pluck(N(52), t + 0.16, 0.35, 0.14, sfxBus, 'sine'); },
+    grand() {
+      if (!ac()) return; const t = AC.currentTime;
+      [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96].forEach((m, i) => bell(N(m), t + i * 0.035, 1.4, 0.07, sfxBus));
+      [48, 55, 60, 64, 67, 72, 76, 79, 84, 88].forEach((m, i) => bell(N(m), t + 0.62 + i * 0.012, 3.4, m < 60 ? 0.09 : 0.06, sfxBus));
+      pluck(N(36), t + 0.62, 2.6, 0.2, sfxBus); pluck(N(48), t + 0.62, 2.4, 0.12, sfxBus);
+      [84, 88, 91, 96, 100].forEach((m, i) => bell(N(m), t + 1.3 + i * 0.09, 1.6, 0.05, sfxBus));
+      for (let k = 0; k < 40; k++) jingle(t + 0.6 + k * 0.06, rnd(0.04, 0.11), sfxBus);
+    },
+    whoosh() { if (!ac()) return; const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; s.loop = true;
+      f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(600, t); f.frequency.exponentialRampToValueAtTime(3500, t + 0.9);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.06, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+      s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t); s.stop(t + 1.05); },
+    boom() { if (!ac()) return; const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf;
+      f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(120, t + 0.5);
+      g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55); s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t); s.stop(t + 0.5);
+      const o = AC.createOscillator(), og = AC.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.4);
+      og.gain.setValueAtTime(0.25, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(og); og.connect(sfxBus); o.start(t); o.stop(t + 0.5);
+      for (let k = 0; k < 22; k++) { const tt = t + 0.25 + Math.random() * 0.9, c = AC.createBufferSource(), cf = AC.createBiquadFilter(), cg = AC.createGain(); c.buffer = noiseBuf;
+        cf.type = 'highpass'; cf.frequency.value = 4000; cg.gain.setValueAtTime(rnd(0.04, 0.1), tt); cg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.03);
+        c.connect(cf); cf.connect(cg); cg.connect(sfxBus); c.start(tt, Math.random() * 0.3); c.stop(tt + 0.04); }
+      [88, 91, 96].forEach((m, i) => bell(N(m + (Math.random() < 0.5 ? 0 : 2)), t + 0.1 + i * 0.05, 0.9, 0.03, sfxBus)); },
     win() { if (!ac()) return; const t = AC.currentTime; [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => bell(N(m), t + i * 0.12, 1.2, 0.1, sfxBus)); for (let k = 0; k < 16; k++) jingle(t + k * 0.09, 0.12, sfxBus); },
   };
 
@@ -557,6 +608,38 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     if (RM) return;
     for (let i = 0; i < n; i++) { const a = rnd(0, 6.3), v = rnd(1.5, 5); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.05, r: rnd(3, 6), c: pick(['#E3B23C', '#FBF7F0', '#F7D77E']), rot: 0, vr: 0.1, k: 'star', a: 1, fade: 0.025 }); }
   }
+  const FW = [['#FFD66E', '#FFF3C4'], ['#F08A62', '#FFD1BC'], ['#8DB2D6', '#E3F0FF'], ['#9DD1A6', '#E7F7E9'], ['#F2A0C0', '#FFE3EE'], ['#FFFFFF', '#FFE9A8']];
+  function shell(x, y) {
+    const [c1, c2] = pick(FW), n = 110, big = rnd(5.5, 8.5);
+    for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd(-0.03, 0.03), v = i % 3 ? rnd(big * 0.75, big) : rnd(1.5, big * 0.6);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.05, drag: 0.965, r: rnd(1.6, 3), c: i % 4 ? c1 : c2, k: 'spark', a: 1, fade: rnd(0.008, 0.013), tw: i % 5 === 0 }); }
+    for (let i = 0; i < 14; i++) parts.push({ x, y, vx: rnd(-2.5, 2.5), vy: rnd(-2.5, 1), g: 0.03, drag: 0.97, r: rnd(5, 9), c: '#FFD66E', k: 'star', rot: 0, vr: 0.12, a: 1, fade: 0.012 });
+    sfx.boom();
+  }
+  function rocket(x, ty) { parts.push({ x, y: H + 10, vx: rnd(-0.8, 0.8), vy: -Math.sqrt(2 * 0.2 * (H - ty)), g: 0.2, drag: 1, r: 2.6, c: '#FFE9A8', k: 'rocket', a: 1 }); sfx.whoosh(); }
+  function goldRain(x, y, ms) {
+    const t0 = performance.now();
+    const go = () => { if (performance.now() - t0 > ms) return;
+      for (let k = 0; k < 6; k++) { const a = rnd(0, 6.283), v = rnd(2, 7);
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, g: 0.09, drag: 0.975, r: rnd(3, 7), c: pick(['#FFD66E', '#F7D77E', '#FFF3C4', '#E3B23C']), k: Math.random() < 0.6 ? 'star' : 'spark', rot: rnd(0, 6), vr: rnd(-0.2, 0.2), a: 1, fade: rnd(0.008, 0.014), tw: true }); }
+      requestAnimationFrame(go); };
+    go();
+  }
+  async function starShow() {
+    topstar.classList.remove('dim', 'mega', 'spin'); void topstar.offsetWidth;
+    topstar.classList.add('in', 'shine', 'rayon', 'mega');
+    const r = topstar.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const fl = $('#flash'); fl.style.setProperty('--fx', (cx / W) * 100 + '%'); fl.style.setProperty('--fy', (cy / H) * 100 + '%'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+    sfx.grand();
+    if (!RM) {
+      for (let i = 0; i < 60; i++) { const a = (i / 60) * 6.283, v = rnd(7, 11); parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.04, drag: 0.95, r: rnd(4, 7), c: '#FFD66E', k: 'star', rot: 0, vr: 0.15, a: 1, fade: 0.012 }); }
+      goldRain(cx, cy, 2400);
+      const plan = [[350, 0.14, 0.22], [700, 0.86, 0.2], [1100, 0.28, 0.14], [1450, 0.72, 0.12], [1800, 0.08, 0.3], [2100, 0.92, 0.28], [2500, 0.5, 0.1]];
+      plan.forEach(([ms, fx, fy]) => setTimeout(() => rocket(fx * W, fy * H + rnd(-20, 20)), ms));
+      setTimeout(() => burst(160), 900);
+    }
+    await sleep(1750); topstar.classList.remove('mega');
+  }
   const starShape = (ctx, r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = (i * Math.PI) / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
   function loop(t) {
     sctx.setTransform(DPR, 0, 0, DPR, 0, 0); sctx.clearRect(0, 0, W, H); sctx.fillStyle = '#FFFFFF';
@@ -566,8 +649,17 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     if (sleighOn && !RM) { const r = $('#sleigh').getBoundingClientRect(); if (r.width) for (let k = 0; k < 2; k++) parts.push({ x: r.left + r.width * 0.08 + rnd(-6, 6), y: r.top + r.height * 0.8 + rnd(-6, 6), vx: rnd(-1, 0), vy: rnd(0.2, 1), g: 0.01, r: rnd(2, 4), c: pick(['#E3B23C', '#F7D77E', '#FFFFFF']), rot: 0, vr: 0.1, k: 'star', a: 1, fade: 0.018 }); }
     fctx.setTransform(DPR, 0, 0, DPR, 0, 0); fctx.clearRect(0, 0, W, H);
     for (let i = parts.length - 1; i >= 0; i--) {
-      const p = parts[i]; p.vx *= 0.99; p.vy = p.vy * 0.99 + p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; if (p.fade) p.a -= p.fade;
+      const p = parts[i], dr = p.drag || 0.99; p.vx *= dr; p.vy = p.vy * dr + p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; if (p.fade) p.a -= p.fade;
+      if (p.k === 'rocket') {
+        if (p.vy >= 0) { shell(p.x, p.y); parts.splice(i, 1); continue; }
+        parts.push({ x: p.x + rnd(-2, 2), y: p.y + 4, vx: rnd(-0.4, 0.4), vy: rnd(0, 1), g: 0.02, drag: 0.92, r: rnd(1.5, 3), c: '#F7D77E', k: 'spark', a: 0.9, fade: 0.04 });
+      }
       if (p.a <= 0 || p.y > H + 40) { parts.splice(i, 1); continue; }
+      if (p.k === 'spark' || p.k === 'rocket') {
+        fctx.globalCompositeOperation = 'lighter'; fctx.globalAlpha = Math.max(0, p.a) * (p.tw ? 0.55 + 0.45 * Math.sin(t / 60 + i) : 1); fctx.fillStyle = p.c;
+        fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, 6.283); fctx.fill(); fctx.globalAlpha *= 0.25; fctx.beginPath(); fctx.arc(p.x, p.y, p.r * 2.6, 0, 6.283); fctx.fill();
+        fctx.globalCompositeOperation = 'source-over'; fctx.globalAlpha = 1; continue;
+      }
       fctx.save(); fctx.globalAlpha = Math.max(0, p.a); fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.fillStyle = p.c;
       if (p.k === 'star') starShape(fctx, p.r); else fctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
       fctx.restore();
@@ -582,7 +674,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     run++; opened = false; built = false; landed = false;
     endGame(true);
     card.classList.add('snap'); card.classList.remove('open', 'ready', 'drop'); void card.offsetWidth; card.classList.remove('snap');
-    tree.classList.remove('grow'); topstar.classList.remove('in', 'shine', 'dim');
+    tree.classList.remove('grow'); topstar.classList.remove('in', 'shine', 'dim', 'rayon', 'mega');
     balls.forEach((b) => { b.classList.remove('in', 'pearl', 'off', 'glow'); });
     gifts.forEach((g) => g.classList.remove('in'));
     $$('.gc').forEach((g) => g.classList.remove('lit'));
@@ -617,11 +709,11 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     await finale(my);
   }
   async function finale(my) {
-    topstar.classList.add('shine');
-    const st = topstar.getBoundingClientRect(); sparkleAt(st.left + st.width / 2, st.top + st.height / 2, 30); sfx.star();
+    starShow();
+    await sleep(RM ? 200 : 1500); if (my !== run) return;
     const gcs = $$('.gc');
     for (let i = 0; i < gcs.length; i++) { gcs[i].classList.add('lit'); sfx.chime(i + 2); await sleep(RM ? 40 : 320); if (my !== run) return; }
-    burst(); built = true; $('#bGame').disabled = false;
+    burst(120); built = true; $('#bGame').disabled = false;
     playRec(['xmas-zhufu', 'fb-xmas']);
   }
 
@@ -657,35 +749,49 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
   }
   function closeSheet() { const sh = $('#sheet'); sh.classList.remove('on'); sh.innerHTML = ''; }
 
-  /* ---------- 游戏：点亮圣诞树（2–4 队） ---------- */
+  /* ---------- 游戏：点亮圣诞树（每人点一个 1–12 人 / 分队 2–4 队） ---------- */
   const TEAMS = [['红队', '#D9734E', '#F0A27F'], ['黄队', '#E3B23C', '#F7D77E'], ['蓝队', '#4E7397', '#8DB2D6'], ['绿队', '#5F7F65', '#9DB5A0']];
   let game = null;
-  let gOpt = store.get('xmas-game', { n: 4, k: 12 });
+  let gOpt = Object.assign({ mode: 'solo', p: 12, n: 4, k: 12 }, store.get('xmas-game', {}));
   function setupGame() {
-    const segN = [2, 3, 4].map((v) => `<button data-n="${v}" class="${gOpt.n === v ? 'sel' : ''}">${v}</button>`).join('');
-    const segK = [12, 24].map((v) => `<button data-k="${v}" class="${gOpt.k === v ? 'sel' : ''}">${v}</button>`).join('');
-    openSheet(`<div class="panel"><button class="x" data-close aria-label="${tx('关闭')}"><i class="ti ti-x"></i></button>
+    const seg = (key, vals, lab) => vals.map((v) => `<button data-${key}="${v}" class="${gOpt[key] === v ? 'sel' : ''}">${lab ? lab(v) : v}</button>`).join('');
+    const body = gOpt.mode === 'solo'
+      ? `<div class="opt"><div class="lab">${tx('几个小朋友？')}</div><div class="seg grid12">${seg('p', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])}</div>
+         <div class="hint2">${tx('每人上来点一个彩球')}</div></div>`
+      : `<div class="opt"><div class="lab">${tx('几个队？')}</div><div class="seg">${seg('n', [2, 3, 4])}</div></div>
+         <div class="opt"><div class="lab">${tx('几个彩球？')}</div><div class="seg">${seg('k', [12, 24])}</div></div>`;
+    openSheet(`<div class="panel setup"><button class="x" data-close aria-label="${tx('关闭')}"><i class="ti ti-x"></i></button>
       <h2>🎄 ${tx('点亮圣诞树')}</h2>
-      <div class="opt"><div class="lab">${tx('几个队？')}</div><div class="seg">${segN}</div></div>
-      <div class="opt"><div class="lab">${tx('几个彩球？')}</div><div class="seg">${segK}</div></div>
+      <div class="seg mode">${seg('mode', ['solo', 'team'], (v) => (v === 'solo' ? '🙋 ' + tx('每人点一个') : '🏁 ' + tx('分队比赛')))}</div>
+      ${body}
       <button class="go" data-start><i class="ti ti-player-play"></i>${tx('开始')}</button></div>`, (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.n) { gOpt.n = +b.dataset.n; $$('[data-n]').forEach((x) => x.classList.toggle('sel', x === b)); }
-      if (b.dataset.k) { gOpt.k = +b.dataset.k; $$('[data-k]').forEach((x) => x.classList.toggle('sel', x === b)); }
+      if (b.dataset.mode) { gOpt.mode = b.dataset.mode; setupGame(); return; }
+      ['p', 'n', 'k'].forEach((key) => { if (b.dataset[key]) { gOpt[key] = +b.dataset[key]; $$(`[data-${key}]`).forEach((x) => x.classList.toggle('sel', x === b)); } });
       if ('start' in b.dataset) { store.set('xmas-game', gOpt); closeSheet(); startGame(); }
     });
   }
   function startGame() {
-    const ids = shuffle(balls.map((_, i) => i)).slice(0, gOpt.k);
-    game = { n: gOpt.n, sc: Array(gOpt.n).fill(0), turn: 0, left: new Set(ids), target: null, tries: 0, busy: false };
-    balls.forEach((b, i) => { b.classList.remove('glow'); b.style.removeProperty('--gc'); b.classList.toggle('off', game.left.has(i)); b.classList.toggle('pearl', !game.left.has(i)); });
-    topstar.classList.remove('shine'); topstar.classList.add('dim');
+    const solo = gOpt.mode === 'solo', cnt = solo ? gOpt.p : gOpt.k;
+    const ids = shuffle(balls.map((_, i) => i)).slice(0, cnt);
+    game = { solo, total: cnt, n: solo ? 1 : gOpt.n, sc: Array(solo ? 1 : gOpt.n).fill(0), turn: 0, done: 0, res: [], left: new Set(ids), target: null, tries: 0, busy: false };
+    balls.forEach((b, i) => { b.classList.remove('glow', 'blink'); b.classList.toggle('off', game.left.has(i)); b.classList.toggle('pearl', !game.left.has(i)); });
+    topstar.classList.remove('shine', 'rayon'); topstar.classList.add('dim');
     $('#bGame').hidden = true; $('#bReplay').hidden = true; $('#bListen').hidden = false; $('#bEnd').hidden = false;
-    $('#hud').classList.add('on'); renderHud(tx('点“听一听”'));
+    $('#hud').classList.add('on'); renderHud(turnMsg(false));
   }
+  const who = () => (game.solo ? tf('第 {0} 位小朋友', game.done + 1) : tx(TEAMS[game.turn][0]));
+  const turnMsg = (listening) => (listening ? who() + tx('，仔细听！') : who() + tx('，请上来！') + ' ' + tx('点“听一听”'));
   function renderHud(msg) {
     if (!game) return;
-    $('#chips').innerHTML = TEAMS.slice(0, game.n).map(([nm, c], i) => `<span class="tsc ${game.turn === i ? 'on' : ''}" style="--c:${c}"><i></i>${tx(nm)} <b>${game.sc[i]}</b></span>`).join('');
+    if (game.solo) {
+      $('#chips').innerHTML = `<span class="kids">${Array.from({ length: game.total }, (_, i) => {
+        const r = game.res[i]; const col = r ? BCOL[i % BCOL.length][0] : '';
+        return `<i class="kid ${r === 'ok' ? 'ok' : r === 'miss' ? 'miss' : ''} ${i === game.done && game.left.size ? 'now' : ''}" style="${col ? '--c:' + col : ''}">${r === 'ok' ? '★' : i + 1}</i>`;
+      }).join('')}</span>`;
+    } else {
+      $('#chips').innerHTML = TEAMS.slice(0, game.n).map(([nm, c], i) => `<span class="tsc ${game.turn === i ? 'on' : ''}" style="--c:${c}"><i></i>${tx(nm)} <b>${game.sc[i]}</b></span>`).join('');
+    }
     if (msg != null) $('#msg').textContent = msg;
   }
   function listen() {
@@ -693,7 +799,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     if (game.target == null) {
       if (!game.left.size) return;
       game.target = pick([...game.left]); game.tries = 0;
-      renderHud(tx(TEAMS[game.turn][0]) + tx('，仔细听！'));
+      renderHud(turnMsg(true));
     }
     playRec(letterRec(ORDER[game.target]));
   }
@@ -702,10 +808,11 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     if (g.busy) return;
     if (g.target == null) { hitBall(b); return; }
     if (i === g.target) {
-      g.busy = true; const [, c, c2] = TEAMS[g.turn];
+      g.busy = true;
+      const [c, c2] = g.solo ? BCOL[g.done % BCOL.length] : TEAMS[g.turn].slice(1);
       b.classList.remove('off'); b.style.setProperty('--c', c); b.style.setProperty('--c2', c2); b.classList.add('glow'); hitBall(b);
-      const r = b.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 24); sfx.ok();
-      g.sc[g.turn]++; g.left.delete(i); g.target = null;
+      const r = b.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 30); sfx.ok();
+      g.sc[g.turn]++; g.res[g.done] = 'ok'; g.left.delete(i); g.target = null;
       renderHud();
       await sleep(350); await playRec(letterRec(ORDER[i]));
       await playRec([pick(['fb-zhenbang', 'fb-dadui', 'fb-lihai'])].concat(['fb-zhenbang', 'fb-dadui', 'fb-lihai']));
@@ -719,7 +826,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
         await playRec(letterRec(ORDER[g.target]));
         await sleep(1400); t.classList.remove('blink');
         if (game !== g) return;
-        g.left.delete(g.target); g.target = null; g.busy = false; nextTurn();
+        g.res[g.done] = 'miss'; g.left.delete(g.target); g.target = null; g.busy = false; nextTurn();
       } else {
         await sleep(450); if (game === g && g.target != null) { playRec(['fb-zaishi', 'fb-jiayou']).then(() => { if (game === g && g.target != null) playRec(letterRec(ORDER[g.target])); }); }
       }
@@ -727,30 +834,38 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
   }
   function nextTurn() {
     if (!game) return;
-    if (!game.left.size) return gameOver();
-    game.turn = (game.turn + 1) % game.n; renderHud(tx('点“听一听”'));
+    game.done++;
+    if (!game.left.size) { renderHud(); return gameOver(); }
+    if (!game.solo) game.turn = (game.turn + 1) % game.n;
+    renderHud(turnMsg(false));
   }
   async function gameOver() {
     const g = game; renderHud(tx('圣诞树亮啦！'));
-    topstar.classList.remove('dim'); topstar.classList.add('shine', 'spin'); setTimeout(() => topstar.classList.remove('spin'), 1100);
-    sfx.win(); burst(200); setTimeout(() => burst(120), 600);
-    await sleep(1200); if (game !== g) return;
-    const m = Math.max(...g.sc), w = TEAMS.slice(0, g.n).filter((_, i) => g.sc[i] === m);
-    const title = w.length === 1 ? `🏆 ${tx(w[0][0])} ${tx('赢啦！')}` : `🏆 ${tx('平局！')}`;
-    openSheet(`<div class="panel"><div class="win-t">${title}</div>
-      <div class="win-row">${TEAMS.slice(0, g.n).map(([nm, c], i) => `<span class="tsc" style="--c:${c}"><i></i>${tx(nm)} <b>${g.sc[i]}</b></span>`).join('')}</div>
+    topstar.classList.remove('dim');
+    await starShow(); if (game !== g) return;
+    await sleep(2600); if (game !== g) return;
+    let title, row;
+    if (g.solo) {
+      const ok = g.res.filter((x) => x === 'ok').length;
+      title = `🎄 ${tx('圣诞树亮啦！')}`;
+      row = `<div class="win-row"><span class="tsc" style="--c:#E3B23C"><i></i>⭐ <b>${ok} / ${g.total}</b></span></div>`;
+    } else {
+      const m = Math.max(...g.sc), w = TEAMS.slice(0, g.n).filter((_, i) => g.sc[i] === m);
+      title = w.length === 1 ? `🏆 ${tx(w[0][0])} ${tx('赢啦！')}` : `🏆 ${tx('平局！')}`;
+      row = `<div class="win-row">${TEAMS.slice(0, g.n).map(([nm, c], i) => `<span class="tsc" style="--c:${c}"><i></i>${tx(nm)} <b>${g.sc[i]}</b></span>`).join('')}</div>`;
+    }
+    openSheet(`<div class="panel"><div class="win-t">${title}</div>${row}
       <button class="go" data-again><i class="ti ti-refresh"></i>${tx('再玩一次')}</button><button class="go ghost" data-close>${tx('关闭')}</button></div>`, (e) => {
-      if (e.target.closest('[data-again]')) { closeSheet(); startGame(); }
+      if (e.target.closest('[data-again]')) { closeSheet(); setupGame(); }
     });
-    $('#sheet').addEventListener('click', function h(e) { if (!$('#sheet').classList.contains('on')) { $('#sheet').removeEventListener('click', h); if (game === g && !game.left.size) endGame(); } });
-    playRec(['fb-xmas', 'fb-ying']);
+    $('#sheet').addEventListener('click', function h() { if (!$('#sheet').classList.contains('on')) { $('#sheet').removeEventListener('click', h); if (game === g && !game.left.size) endGame(); } });
   }
   function endGame(silent) {
     game = null;
     balls.forEach((b, i) => { b.classList.remove('off', 'pearl', 'glow', 'blink'); const col = BCOL[i % BCOL.length]; b.style.setProperty('--c', col[0]); b.style.setProperty('--c2', col[1]); });
     $('#hud').classList.remove('on');
     $('#bGame').hidden = false; $('#bReplay').hidden = false; $('#bListen').hidden = true; $('#bEnd').hidden = true;
-    if (!silent && built) { topstar.classList.remove('dim'); topstar.classList.add('shine'); }
+    if (!silent && built) { topstar.classList.remove('dim'); topstar.classList.add('shine', 'rayon'); }
   }
 
   /* ---------- 绑定 ---------- */
