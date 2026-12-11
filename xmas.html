@@ -598,19 +598,43 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     tick(); musTimer = setInterval(tick, 250);
   }
   function stopSynth() { clearInterval(musTimer); musTimer = null; }
-  /* 背景音乐：老师下载的《铃儿响叮当》录音（audio/sfx/jingle-music.mp3，循环播放）；放不出来时退回上面的八音盒合成音 */
-  let musEl = null, musFallback = false;
+  /* 背景音乐（老师下载的录音，循环播放）：三个阶段换三首，换的时候淡入淡出
+     打开贺卡：《铃儿响叮当》jingle-music；点灯游戏进行中：《We Wish You a Merry Christmas》八音盒 musicbox-music；
+     树顶星星点亮以后：《We Wish You a Merry Christmas》wewish-music。放不出来时退回上面的八音盒合成音。 */
+  let musEl = null, musFallback = false, musName = 'jingle-music';
   const MUS_VOL = 0.5;
+  const musVol = () => (ducked ? 0.1 : MUS_VOL);
+  function fadeEl(el, to, ms, then) {
+    clearInterval(el.__fi); const from = el.volume, t0 = performance.now();
+    el.__fi = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / ms); try { el.volume = Math.max(0, Math.min(1, from + (to - from) * p)); } catch (e) { /* 忽略 */ }
+      if (p >= 1) { clearInterval(el.__fi); if (then) then(); } }, 30);
+  }
+  function makeMus(name) {
+    const el = new Audio('audio/sfx/' + name + '.mp3'); el.loop = true; el.volume = 0;
+    el.onerror = () => { if (el !== musEl) return; musFallback = true; musEl = null; if (musicOn && opened) startSynth(); };
+    return el;
+  }
   function startMusic() {
     ac();
     if (musFallback) return startSynth();
-    if (!musEl) {
-      musEl = new Audio('audio/sfx/jingle-music.mp3'); musEl.loop = true; musEl.volume = MUS_VOL;
-      musEl.onerror = () => { musFallback = true; musEl = null; if (musicOn && opened) startSynth(); };
-    }
-    const p = musEl.play(); if (p && p.catch) p.catch(() => { musFallback = true; if (musEl) musEl.pause(); musEl = null; startSynth(); });
+    if (!musEl) musEl = makeMus(musName);
+    const el = musEl, p = el.play();
+    if (p && p.catch) p.catch(() => { if (el !== musEl) return; musFallback = true; el.pause(); musEl = null; startSynth(); });
+    fadeEl(el, musVol(), 600);
   }
   function stopMusic() { stopSynth(); if (musEl) musEl.pause(); }
+  /* 换一首（同一首就不动） */
+  function setTrack(name) {
+    if (name === musName) return;
+    musName = name;
+    if (musFallback || !musEl) { if (musEl) { musEl.pause(); musEl = null; } return; }
+    const old = musEl; musEl = makeMus(name);
+    fadeEl(old, 0, 900, () => old.pause());
+    if (musicOn && opened && !old.paused) startMusic();
+  }
+  /* 按现在的阶段选音乐 */
+  const gameLive = () => !!game && (game.tap ? game.done < game.total : game.left.size > 0);
+  const syncTrack = () => setTrack(gameLive() ? 'musicbox-music' : starLit ? 'wewish-music' : 'jingle-music');
   /* 真实音效（audio/sfx/）：雪橇铃、拆礼物、答对答错、欢呼 */
   const SFXF = {}, SFXLIVE = new Set();
   function sfxFile(n, vol = 1) {
@@ -633,7 +657,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   function duck(on) {
     ducked = on;
     if (musicOn) {
-      if (musEl) musEl.volume = on ? 0.1 : MUS_VOL;
+      if (musEl) fadeEl(musEl, on ? 0.1 : MUS_VOL, on ? 80 : 400);
       if (AC) musBus.gain.setTargetAtTime(on ? 0.1 : 0.55, AC.currentTime, on ? 0.04 : 0.15);
     }
     if (AC) sfxBus.gain.setTargetAtTime(on ? 0.1 : 0.7, AC.currentTime, on ? 0.03 : 0.15);
@@ -898,6 +922,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   }
   function startTap() {
     const n = gOpt.p;
+    setTimeout(syncTrack, 0);
     game = { solo: true, tap: true, total: n, n: 1, sc: [0], turn: 0, done: 0, res: [], left: new Set([0]), lock: false,
       lightOrder: shuffle(balls.map((_, i) => i)) };
     balls.forEach((b) => { b.classList.remove('glow', 'blink', 'pearl'); b.classList.add('off'); });
@@ -927,7 +952,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
       $('#tapcue').classList.remove('on'); renderHud(tx('圣诞树亮啦！'));
       await sleep(700); if (game !== g) return;
       topstar.classList.remove('lvmode', 'pulse');
-      starLit = true; bigStar.classList.add('max'); bigStar.style.setProperty('--lv', 1);
+      starLit = true; syncTrack(); bigStar.classList.add('max'); bigStar.style.setProperty('--lv', 1);
       await starShow(); if (game !== g) return;
       topstar.classList.add('max'); sfxFile('yay', 0.9);
       if (!RM) { const plan = [[0, 0.2, 0.18], [350, 0.8, 0.15], [700, 0.35, 0.1], [1000, 0.65, 0.12], [1300, 0.1, 0.25], [1600, 0.9, 0.22], [1900, 0.5, 0.08], [2300, 0.25, 0.2], [2600, 0.75, 0.18], [3000, 0.5, 0.12]];
@@ -943,6 +968,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     if (gOpt.mode === 'solo') return startTap();
     const solo = false, cnt = gOpt.k;
     const ids = shuffle(balls.map((_, i) => i)).slice(0, cnt);
+    setTimeout(syncTrack, 0);
     game = { solo, total: cnt, n: solo ? 1 : gOpt.n, sc: Array(solo ? 1 : gOpt.n).fill(0), turn: 0, done: 0, res: [], left: new Set(ids), target: null, tries: 0, busy: false };
     balls.forEach((b, i) => { b.classList.remove('glow', 'blink'); b.classList.toggle('off', game.left.has(i)); b.classList.toggle('pearl', !game.left.has(i)); });
     topstar.classList.remove('shine', 'rayon'); topstar.classList.add('dim');
@@ -1010,7 +1036,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   }
   async function gameOver() {
     const g = game; renderHud(tx('圣诞树亮啦！'));
-    topstar.classList.remove('dim'); starLit = true;
+    topstar.classList.remove('dim'); starLit = true; syncTrack();
     await starShow(); if (game !== g) return;
     sfxFile('yay', 0.9);
     await sleep(2600); if (game !== g) return;
@@ -1031,7 +1057,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     $('#sheet').addEventListener('click', function h() { if (!$('#sheet').classList.contains('on')) { $('#sheet').removeEventListener('click', h); if (game === g && !game.left.size) endGame(); } });
   }
   function endGame(silent) {
-    game = null;
+    game = null; setTimeout(syncTrack, 0);
     topstar.classList.remove('lvmode', 'max', 'pulse'); topstar.style.removeProperty('--lv'); $('#tapcue').classList.remove('on');
     $('#bEnd').innerHTML = `<i class="ti ti-x"></i><span data-t="结束游戏">${tx('结束游戏')}</span>`;
     balls.forEach((b, i) => { b.classList.remove('off', 'pearl', 'glow', 'blink'); const col = BCOL[i % BCOL.length]; b.style.setProperty('--c', col[0]); b.style.setProperty('--c2', col[1]); });
