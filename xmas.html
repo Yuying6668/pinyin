@@ -605,7 +605,9 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   function stopSynth() { clearInterval(musTimer); musTimer = null; }
   /* 背景音乐（老师下载的录音，循环播放）：三个阶段换三首，换的时候淡入淡出
      打开贺卡：《铃儿响叮当》jingle-music；点灯游戏进行中：《We Wish You a Merry Christmas》八音盒 musicbox-music；
-     树顶星星点亮以后：《We Wish You a Merry Christmas》wewish-music。放不出来时退回上面的八音盒合成音。 */
+     树顶星星点亮以后：先放一遍《We Wish You a Merry Christmas》wewish-music，放完接长的背景音乐 magic-music（循环）。
+     放不出来时退回上面的八音盒合成音。 */
+  const MUS_NEXT = { 'wewish-music': 'magic-music' }; /* 这首放一遍就换下一首 */
   let musEl = null, musFallback = false, musName = 'jingle-music';
   const MUS_VOL = 0.5;
   const musVol = () => (ducked ? 0.1 : MUS_VOL);
@@ -615,8 +617,15 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
       if (p >= 1) { clearInterval(el.__fi); if (then) then(); } }, 30);
   }
   function makeMus(name) {
-    const el = new Audio('audio/sfx/' + name + '.mp3'); el.loop = true; el.volume = 0;
+    const el = new Audio('audio/sfx/' + name + '.mp3'); el.loop = !MUS_NEXT[name]; el.volume = 0;
     el.onerror = () => { if (el !== musEl) return; musFallback = true; musEl = null; if (musicOn && opened) startSynth(); };
+    if (MUS_NEXT[name]) el.onended = () => { if (el !== musEl) return; musName = MUS_NEXT[name]; musEl = makeMus(musName); if (musicOn && opened) startMusic(); };
+    /* 快放完时就开始淡入下一首，接得更顺 */
+    if (MUS_NEXT[name]) el.ontimeupdate = () => {
+      if (el !== musEl || !el.duration || el.duration - el.currentTime > 1.2) return;
+      el.ontimeupdate = null; el.onended = null; musName = MUS_NEXT[name]; musEl = makeMus(musName);
+      fadeEl(el, 0, 1100, () => el.pause()); if (musicOn && opened) startMusic();
+    };
     return el;
   }
   function startMusic() {
@@ -639,7 +648,11 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   }
   /* 按现在的阶段选音乐 */
   const gameLive = () => !!game && (game.tap ? game.done < game.total : game.left.size > 0);
-  const syncTrack = () => setTrack(gameLive() ? 'musicbox-music' : starLit ? 'wewish-music' : 'jingle-music');
+  const syncTrack = () => {
+    const want = gameLive() ? 'musicbox-music' : starLit ? 'wewish-music' : 'jingle-music';
+    if (want === 'wewish-music' && musName === 'magic-music') return; /* 已经接到长背景音乐了，就继续放 */
+    setTrack(want);
+  };
   /* 真实音效（audio/sfx/）：雪橇铃、拆礼物、答对答错、欢呼 */
   const SFXF = {}, SFXLIVE = new Set();
   function sfxFile(n, vol = 1) {
