@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣诞贺卡 · YY Chinese</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 8 L80 70 H20Z' fill='%235F7F65'/><rect x='44' y='70' width='12' height='16' fill='%238A5A3A'/><circle cx='50' cy='10' r='7' fill='%23E3B23C'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* 圣诞贺卡动画页 · 北欧奶油配色（和 style.css 同一套颜色） */
+:root{
+  --paper:#F6F1E9;--cream:#FBF7F0;--line:#E7DFD3;--line2:#D9CFC0;
+  --ink:#1F2A44;--ink2:#4A5468;--muted:#8A8376;
+  --terra:#D9734E;--terra-d:#B9573A;--sage:#9DB5A0;--sage-d:#5F7F65;
+  --mustard:#E3B23C;--mustard-d:#A67C14;--blue:#7FA3C7;--blue-d:#4E7397;
+  --py:'Andika',ui-rounded,'Century Gothic',sans-serif;
+  --cn:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  --H:min(calc(100vh - 150px), calc(94vw / 1.58));
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse 90% 70% at 72% 8%,#34456A 0%,#1F2A44 55%,#161F36 100%);color:var(--ink);font-family:var(--cn);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.py{font-family:var(--py)}
+
+/* ---------- 夜空 ---------- */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.moon{position:absolute;top:6vh;right:7vw;width:12vh;height:12vh;border-radius:50%;background:radial-gradient(circle at 38% 38%,#FFFDF6,#F3E7C9 70%);box-shadow:0 0 40px 10px rgba(243,231,201,.25),0 0 120px 40px rgba(243,231,201,.08)}
+.moon:after{content:'';position:absolute;width:22%;height:22%;border-radius:50%;background:rgba(214,198,160,.35);top:52%;left:24%;box-shadow:3.2vh -2.6vh 0 -.6vh rgba(214,198,160,.3)}
+.star-dot{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFF8E6;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:24vh}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+
+/* ---------- 雪橇 ---------- */
+#sleigh{position:fixed;left:0;top:9vh;width:24vw;min-width:200px;z-index:3;opacity:0;pointer-events:none}
+#sleigh.fly{animation:fly 5.2s cubic-bezier(.35,.1,.6,.9) forwards}
+@keyframes fly{0%{opacity:1;transform:translate(-30vw,16vh) rotate(-9deg)}45%{transform:translate(38vw,1vh) rotate(-3deg)}100%{opacity:1;transform:translate(112vw,6vh) rotate(5deg)}}
+
+/* ---------- 舞台和贺卡 ---------- */
+#stage{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:56px 0 94px}
+#card{position:relative;height:var(--H);width:calc(var(--H) * .7895);perspective:calc(var(--H) * 4)}
+#card.away{opacity:0}
+#card.drop{animation:drop 1.7s cubic-bezier(.3,.7,.4,1) both}
+@keyframes drop{0%{opacity:0;transform:translateY(-80vh) scale(.16) rotate(-14deg)}12%{opacity:1}60%{transform:translateY(3vh) scale(1.02) rotate(3deg)}80%{transform:translateY(-1vh) rotate(-1.5deg)}100%{transform:none}}
+#card.ready:not(.open){cursor:pointer;animation:nudge 3.4s ease-in-out infinite}
+@keyframes nudge{0%,78%,100%{transform:none}84%{transform:rotate(-1.6deg) scale(1.01)}90%{transform:rotate(1.4deg) scale(1.01)}95%{transform:rotate(-.6deg)}}
+
+.center{position:absolute;inset:0;border-radius:2.2%;background:var(--cream);box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 0 0 1px var(--line);container-type:inline-size;overflow:visible}
+.center:before{content:'';position:absolute;inset:2.2%;border:1.5px dashed var(--line2);border-radius:1.6%;pointer-events:none}
+.center svg.tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* 树：从下往上一层层长出来 */
+.tree .part{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);opacity:0}
+.tree.grow .part{animation:grow .75s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:var(--d)}
+@keyframes grow{0%{transform:scale(.1,0);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+
+/* 门：合上时盖住中间，打开向两边翻 */
+.door{position:absolute;top:0;height:100%;width:50%;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.55,.05,.25,1);z-index:5}
+.door.L{left:0;transform-origin:0 50%}
+.door.R{left:50%;transform-origin:100% 50%;transition-delay:.12s}
+#card.open .door.L{transform:rotateY(-180deg)}
+#card.open .door.R{transform:rotateY(180deg)}
+#card.snap .door{transition:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;container-type:inline-size}
+.face.in{transform:rotateY(180deg)}
+.L .face{border-radius:4.4% 0 0 4.4%/1.8% 0 0 1.8%}
+.R .face{border-radius:0 4.4% 4.4% 0/0 1.8% 1.8% 0}
+.face.out{background-color:var(--cream);background-image:radial-gradient(circle,rgba(157,181,160,.42) 2.2px,transparent 2.7px),radial-gradient(circle,rgba(227,178,60,.35) 1.6px,transparent 2px);background-size:36px 36px,36px 36px;background-position:0 0,18px 18px;box-shadow:inset 0 0 0 1px var(--line)}
+.L .face.out{box-shadow:inset 0 0 0 1px var(--line),inset -10px 0 14px -10px rgba(31,42,68,.25)}
+.R .face.out{box-shadow:inset 0 0 0 1px var(--line),inset 10px 0 14px -10px rgba(31,42,68,.25)}
+.face.out svg{position:absolute;top:0;height:100%;width:200%}
+.L .face.out svg{left:0}.R .face.out svg{left:-100%}
+.face.in{background:linear-gradient(90deg,#FFFDF8,var(--cream));box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:9% 7%}
+.L .face.in{background:linear-gradient(90deg,#FFFDF8 60%,#F3ECE0)}
+.R .face.in{background:linear-gradient(270deg,#FFFDF8 60%,#F3ECE0)}
+.face.in:before{content:'';position:absolute;inset:4cqw;border:1.5px dashed var(--line2);border-radius:3cqw;pointer-events:none}
+.to{font-size:8cqw;font-weight:700;color:var(--ink2);letter-spacing:.06em}
+.to b{font-family:var(--py);font-weight:700;color:var(--muted)}
+.name{width:80%;border:0;border-bottom:.8cqw solid var(--line2);background:transparent;text-align:center;font:700 11cqw var(--cn);color:var(--ink);padding:1cqw 0;outline:none;user-select:text;-webkit-user-select:text}
+.name::placeholder{color:#CFC5B5;font-weight:500}
+.name:focus{border-color:var(--terra)}
+.dk{font:italic 700 13cqw var(--py);color:var(--terra-d);letter-spacing:.01em}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.gc{position:relative;width:36cqw;height:36cqw;display:grid;place-items:center;font:900 28cqw/1 var(--cn);color:transparent;-webkit-text-stroke:.45cqw #CDBFAA;border:.5cqw solid #E2B8A6;background:#FFFDF8}
+.gc:before,.gc:after{content:'';position:absolute;pointer-events:none}
+.gc:before{left:50%;top:0;bottom:0;border-left:.35cqw dashed #EBCFC2}
+.gc:after{top:50%;left:0;right:0;border-top:.35cqw dashed #EBCFC2}
+.gc span{position:relative;z-index:1}
+.gc.lit{color:var(--terra-d);-webkit-text-stroke:0;animation:litpop .5s cubic-bezier(.3,1.6,.5,1)}
+.R .gc.lit{color:var(--sage-d)}
+@keyframes litpop{0%{transform:scale(.6)}100%{transform:none}}
+.sprig{width:46cqw;height:auto}
+
+/* 彩球（拼音） */
+.ball{position:absolute;width:8.6%;aspect-ratio:1;transform:translate(-50%,-50%) translate(var(--fx),var(--fy)) scale(.2);opacity:0;z-index:2}
+.ball.in{opacity:1;transform:translate(-50%,-50%);transition:transform .95s cubic-bezier(.3,1.35,.5,1),opacity .35s}
+.bb{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:700 4.3cqw/1 var(--py);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);
+  background:radial-gradient(circle at 31% 27%,rgba(255,255,255,.75) 0 9%,rgba(255,255,255,0) 10%),radial-gradient(circle at 42% 36%,var(--c2,#F0A27F),var(--c,#D9734E) 72%);
+  box-shadow:0 .6cqw 1.2cqw rgba(31,42,68,.28),inset -.6cqw -.8cqw 1.4cqw rgba(0,0,0,.12);transform-origin:50% -30%;animation:sway 3.2s ease-in-out infinite;animation-delay:var(--sd,0s)}
+.bb.two{font-size:3.6cqw;letter-spacing:-.02em}
+.bb:before{content:'';position:absolute;top:-12%;left:37%;width:26%;height:15%;border-radius:20% 20% 8% 8%;background:linear-gradient(#E9D59A,#B89A4E)}
+.bb:after{content:'';position:absolute;top:-30%;left:47%;width:6%;height:20%;border:.35cqw solid #B89A4E;border-bottom:0;border-radius:50% 50% 0 0}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.bb.hit{animation:jig .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes jig{0%{transform:scale(1)}25%{transform:scale(1.28) rotate(-10deg)}50%{transform:scale(1.15) rotate(8deg)}75%{transform:scale(1.08) rotate(-4deg)}100%{transform:scale(1)}}
+.ball.no .bb{animation:no .45s}
+@keyframes no{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-1.4cqw)}40%,80%{transform:translateX(1.4cqw)}}
+/* 游戏状态 */
+.ball.pearl .bb{--c:#E9E1D3;--c2:#FFFFFF;color:var(--ink);text-shadow:none}
+.ball.off .bb{background:radial-gradient(circle at 42% 36%,#3B4A6B,#253252 72%);color:rgba(255,255,255,.88);box-shadow:inset 0 0 0 .45cqw rgba(255,255,255,.28);animation:none}
+.ball.glow .bb{box-shadow:0 0 0 .7cqw #fff,0 0 3cqw 1cqw var(--c);}
+.ball.blink .bb{animation:blink .45s 4}
+@keyframes blink{50%{transform:scale(1.25);box-shadow:0 0 0 .8cqw #fff,0 0 4cqw 1.5cqw #E3B23C}}
+
+/* 礼物盒（汉字） */
+.gift{position:absolute;width:13%;aspect-ratio:80/74;transform:translate(-50%,-50%);opacity:0;z-index:3}
+.gift.in{animation:gdrop .85s cubic-bezier(.3,1.45,.55,1) both}
+@keyframes gdrop{0%{opacity:0;transform:translate(-50%,-50%) translateY(-75cqw) rotate(-10deg)}20%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%)}}
+.gb{position:absolute;left:6%;right:6%;top:30%;bottom:0;border-radius:7%;background:var(--c);display:grid;place-items:center;padding-top:8%;color:#fff;font:900 6.2cqw/1 var(--cn);box-shadow:0 .7cqw 1.2cqw rgba(31,42,68,.25),inset 0 -1.2cqw 0 rgba(0,0,0,.08)}
+.gb:before{content:'';position:absolute;top:0;bottom:0;left:9%;width:9%;background:rgba(255,255,255,.22)}
+.gl{position:absolute;left:0;right:0;top:15%;height:21%;border-radius:8%;background:var(--c);filter:brightness(.88);transform-origin:50% 100%;z-index:1}
+.gl:before{content:'';position:absolute;left:44%;width:12%;top:0;bottom:0;background:var(--rib,#F6E7B8)}
+.bow{position:absolute;left:50%;top:-55%;width:52%;height:75%;transform:translateX(-50%)}
+.gift.hit .gl{animation:lid .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes lid{0%{transform:none}35%{transform:translateY(-55%) rotate(-12deg)}100%{transform:none}}
+
+/* 树顶星星 */
+.topstar{position:absolute;left:50%;top:7.3%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);z-index:4;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.topstar.in{transform:translate(-50%,-50%) scale(1)}
+.topstar svg{width:100%;height:100%;overflow:visible}
+.topstar.shine svg{animation:shine 1.6s ease-in-out infinite}
+@keyframes shine{0%,100%{filter:drop-shadow(0 0 .6cqw rgba(227,178,60,.6))}50%{filter:drop-shadow(0 0 3.5cqw rgba(255,214,110,1))}}
+.topstar.dim svg path{fill:#C9BFAE}
+.topstar.spin svg{animation:spin 1s cubic-bezier(.3,1.4,.5,1)}
+@keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.3)}100%{transform:rotate(360deg) scale(1)}}
+
+/* ---------- 提示、按钮条 ---------- */
+#hint{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:.6rem;opacity:0;pointer-events:none;transition:opacity .5s}
+#hint.on{opacity:1;pointer-events:auto}
+.tap{background:var(--terra);color:#fff;font-weight:700;font-size:1.15rem;padding:.6rem 1.3rem;border-radius:999px;box-shadow:0 8px 20px rgba(217,115,78,.35);animation:pulse 1.6s ease-in-out infinite;display:flex;align-items:center;gap:.4rem}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.cover{display:flex;background:rgba(251,247,240,.14);border:1px solid rgba(251,247,240,.25);border-radius:999px;padding:.22rem}
+.cover button{width:2.6rem;height:2.3rem;border-radius:999px;font-size:1.35rem;opacity:.6}
+.cover button.sel{background:var(--cream);opacity:1}
+
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:.3rem;background:rgba(251,247,240,.96);border-radius:999px;padding:.35rem;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap}
+#bar a,#bar button{display:inline-flex;align-items:center;gap:.35rem;height:2.7rem;padding:0 1rem;border-radius:999px;font-weight:700;font-size:.98rem;color:var(--ink);text-decoration:none}
+#bar a:hover,#bar button:hover{background:#EFE7DA}
+#bar .ico{padding:0;width:2.7rem;justify-content:center}
+#bar .main{background:var(--terra);color:#fff}
+#bar .main:hover{background:var(--terra-d)}
+#bar button:disabled{opacity:.35;cursor:default;background:none}
+#bar .sep{width:1px;height:1.6rem;background:var(--line2);margin:0 .2rem}
+#bar .ti{font-size:1.3rem}
+#bar .off{color:var(--muted)}
+#bar [hidden]{display:none}
+
+/* 游戏计分 */
+#hud{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:.5rem}
+#hud.on{display:flex}
+.tsc{display:flex;align-items:center;gap:.45rem;background:rgba(251,247,240,.95);border-radius:999px;padding:.3rem .9rem .3rem .4rem;font-weight:700;color:var(--ink);border:3px solid transparent;transition:transform .25s}
+.tsc i{width:1.4rem;height:1.4rem;border-radius:50%;background:var(--c);display:block}
+.tsc b{font-family:var(--py);font-size:1.25rem;min-width:1.2rem;text-align:center}
+.tsc.on{border-color:var(--c);transform:scale(1.12);box-shadow:0 0 0 4px rgba(251,247,240,.25)}
+#msg{color:var(--cream);font-weight:700;font-size:1.05rem;margin-left:.6rem;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+
+/* 弹出层 */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(15,21,38,.55);backdrop-filter:blur(3px);display:none;place-items:center}
+.sheet.on{display:grid}
+.panel{background:var(--cream);border-radius:28px;padding:2rem 2.4rem;box-shadow:0 30px 60px rgba(0,0,0,.4);text-align:center;position:relative;animation:pp .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pp{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.panel h2{margin:0 0 1.2rem;font-size:1.6rem;font-weight:900}
+.panel .x{position:absolute;right:14px;top:12px;width:2.6rem;height:2.6rem;border-radius:50%;font-size:1.4rem;color:var(--ink2)}
+.panel .x:hover{background:#EFE7DA}
+.opt{margin:1rem 0}
+.opt .lab{font-weight:700;color:var(--ink2);margin-bottom:.5rem}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:16px;padding:.25rem;gap:.2rem}
+.seg button{min-width:3.6rem;height:2.8rem;border-radius:12px;font:700 1.3rem var(--py);color:var(--ink2)}
+.seg button.sel{background:var(--ink);color:#fff}
+.go{display:inline-flex;align-items:center;gap:.45rem;background:var(--terra);color:#fff;font-weight:700;padding:.8rem 1.6rem;border-radius:16px;font-size:1.15rem;box-shadow:0 6px 16px rgba(217,115,78,.3);margin:.4rem .3rem 0}
+.go.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+.hz-panel{padding:1.6rem 3rem 2rem;min-width:min(520px,86vw)}
+.hz-py{font:700 clamp(2rem,7vh,4rem)/1 var(--py);color:var(--terra-d)}
+.hz-big{font:900 clamp(7rem,32vh,17rem)/1.05 var(--cn);color:var(--ink);margin:.1em 0 .05em}
+.hz-pic{display:flex;justify-content:center;gap:.6rem;min-height:clamp(3rem,11vh,6rem)}
+.hz-pic img,.hz-pic span{height:clamp(3rem,11vh,6rem);font-size:clamp(2.6rem,9vh,5rem);line-height:1}
+.hz-pic img{animation:pp .5s cubic-bezier(.3,1.5,.5,1) both}
+.win-t{font-size:clamp(2rem,6vh,3rem);font-weight:900;margin:.2rem 0 1rem}
+.win-row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.win-row .tsc{border-color:var(--c)}
+
+@media (prefers-reduced-motion: reduce){
+  .bb{animation:none}.star-dot{animation:none}#card.ready:not(.open){animation:none}.tap{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="moon"></div>
+  <div id="stars"></div>
+  <svg class="hills" viewBox="0 0 1600 240" preserveAspectRatio="none">
+    <path d="M0 120 Q200 60 420 110 T860 100 T1300 90 T1600 110 V240 H0Z" fill="#2B3A5C"/>
+    <g fill="#24324F">
+      <path d="M180 112 l18 -46 l18 46z M196 98 l14 -36 l14 36z"/><path d="M1180 96 l20 -52 l20 52z"/><path d="M1220 100 l14 -36 l14 36z"/><path d="M640 106 l16 -40 l16 40z"/>
+    </g>
+    <path d="M0 170 Q260 120 560 160 T1100 150 T1600 160 V240 H0Z" fill="#E9E2D5"/>
+    <path d="M0 200 Q300 170 700 195 T1600 190 V240 H0Z" fill="#F6F1E9"/>
+    <g>
+      <rect x="1320" y="128" width="56" height="34" fill="#C8553A"/><path d="M1312 130 L1348 102 L1384 130Z" fill="#F6F1E9"/><rect x="1332" y="138" width="12" height="11" fill="#F7D36B"/><rect x="1354" y="138" width="12" height="11" fill="#F7D36B"/>
+      <rect x="240" y="146" width="44" height="28" fill="#4E7397"/><path d="M233 148 L262 126 L291 148Z" fill="#F6F1E9"/><rect x="256" y="154" width="11" height="10" fill="#F7D36B"/>
+    </g>
+  </svg>
+</div>
+<canvas id="snow"></canvas>
+
+<svg id="sleigh" viewBox="0 0 380 130" aria-hidden="true">
+  <g fill="#F6F1E9">
+    <!-- 雪橇 -->
+    <path d="M18 54 Q14 88 46 90 L146 90 Q160 90 162 74 L158 50 Q120 60 70 56 Z"/>
+    <path d="M8 104 L150 104 Q176 104 178 86" fill="none" stroke="#F6F1E9" stroke-width="6" stroke-linecap="round"/>
+    <path d="M44 90 L40 104 M128 90 L132 104" stroke="#F6F1E9" stroke-width="5"/>
+    <circle cx="52" cy="44" r="18"/>
+    <!-- 圣诞老人 -->
+    <ellipse cx="104" cy="50" rx="20" ry="18"/><circle cx="106" cy="24" r="11"/><path d="M96 18 Q104 0 122 8 L114 18Z"/>
+    <!-- 缰绳 -->
+    <path d="M160 64 L236 56 L300 46" fill="none" stroke="#E3B23C" stroke-width="2.5"/>
+    <!-- 两只驯鹿 -->
+    <g transform="translate(222 40)"><ellipse cx="22" cy="20" rx="26" ry="11"/><path d="M40 14 L52 -4 L60 -2 L50 18Z"/><ellipse cx="58" cy="-6" rx="9" ry="6"/>
+      <path d="M54 -10 L50 -24 M51 -18 L44 -24 M60 -11 L64 -25 M63 -19 L70 -24" stroke="#F6F1E9" stroke-width="3" stroke-linecap="round"/>
+      <path d="M4 26 L-6 40 M12 28 L8 44 M34 28 L44 40 M40 26 L52 36" stroke="#F6F1E9" stroke-width="4.5" stroke-linecap="round"/></g>
+    <g transform="translate(290 28)"><ellipse cx="22" cy="20" rx="26" ry="11"/><path d="M40 14 L52 -4 L60 -2 L50 18Z"/><ellipse cx="58" cy="-6" rx="9" ry="6"/>
+      <path d="M54 -10 L50 -24 M51 -18 L44 -24 M60 -11 L64 -25 M63 -19 L70 -24" stroke="#F6F1E9" stroke-width="3" stroke-linecap="round"/>
+      <path d="M4 26 L-6 40 M12 28 L8 44 M34 28 L44 40 M40 26 L52 36" stroke="#F6F1E9" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="67" cy="-5" r="4.5" fill="#E8573E"/></g>
+  </g>
+</svg>
+
+<div id="stage">
+  <div id="card" class="away" role="button" tabindex="0" aria-label="贺卡">
+    <div class="center">
+      <svg class="tree" id="tree" viewBox="0 0 600 760" aria-hidden="true"></svg>
+      <div id="orn"></div>
+      <button class="topstar" id="topstar" aria-label="星星"><svg viewBox="-50 -50 100 100"><path id="starpath" fill="#E3B23C" stroke="#C9971E" stroke-width="3" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="door L">
+      <div class="face out" data-cover></div>
+      <div class="face in">
+        <svg class="sprig" viewBox="0 0 120 50" aria-hidden="true"><path d="M60 26 Q36 2 10 14 Q22 20 20 30 Q40 22 60 26Z" fill="#7E9E84"/><path d="M60 26 Q84 2 110 14 Q98 20 100 30 Q80 22 60 26Z" fill="#5F7F65"/><circle cx="54" cy="30" r="7" fill="#D9734E"/><circle cx="66" cy="30" r="7" fill="#C8553A"/><circle cx="60" cy="20" r="7" fill="#D9734E"/></svg>
+        <div><div class="to"><span data-t="送给">送给</span> · <b>Til</b></div></div>
+        <input class="name" maxlength="10" aria-label="送给">
+        <div class="grid4" data-g="L"><div class="gc"><span>圣</span></div><div class="gc"><span>诞</span></div><div class="gc"><span>快</span></div><div class="gc"><span>乐</span></div></div>
+        <svg class="sprig" viewBox="0 0 120 40" aria-hidden="true"><g fill="#E3B23C"><path d="M30 8 Q20 30 12 32 L48 32 Q40 30 30 8Z"/><circle cx="30" cy="36" r="4"/></g><g fill="#D9734E"><path d="M90 8 Q80 30 72 32 L108 32 Q100 30 90 8Z"/><circle cx="90" cy="36" r="4"/></g><path d="M30 8 Q60 -6 90 8" fill="none" stroke="#5F7F65" stroke-width="3"/></svg>
+      </div>
+    </div>
+    <div class="door R">
+      <div class="face out" data-cover></div>
+      <div class="face in">
+        <div class="dk">Glædelig jul</div>
+        <div class="grid4" data-g="R"><div class="gc"><span>新</span></div><div class="gc"><span>年</span></div><div class="gc"><span>快</span></div><div class="gc"><span>乐</span></div></div>
+        <div class="to"><span data-t="我是">我是</span> · <b>Fra</b></div>
+        <input class="name" maxlength="10" value="老师" aria-label="我是">
+        <svg class="sprig" viewBox="0 0 120 50" aria-hidden="true"><g transform="translate(60 25)"><g stroke="#9DB5A0" stroke-width="4" stroke-linecap="round"><path d="M0 -20 V20 M-17 -10 L17 10 M-17 10 L17 -10"/></g><g stroke="#9DB5A0" stroke-width="3" stroke-linecap="round"><path d="M0 -20 l-5 -5 M0 -20 l5 -5 M0 20 l-5 5 M0 20 l5 5"/></g></g><circle cx="20" cy="25" r="4" fill="#E3B23C"/><circle cx="100" cy="25" r="4" fill="#E3B23C"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="hint">
+  <button class="tap" id="tapBtn"><i class="ti ti-hand-finger"></i><span data-t="点一下，打开贺卡">点一下，打开贺卡</span></button>
+  <div class="cover" id="coverPick"><button data-c="santa" aria-label="圣诞老人">🎅</button><button data-c="deer" aria-label="麋鹿">🦌</button></div>
+</div>
+
+<div id="hud"><div id="chips" style="display:flex;gap:.5rem"></div><div id="msg"></div></div>
+
+<div id="bar">
+  <a class="ico" href="./" title="YY Chinese" aria-label="YY Chinese"><i class="ti ti-home"></i></a>
+  <span class="sep"></span>
+  <button id="bMusic" class="ico" aria-label="音乐"><i class="ti ti-music"></i></button>
+  <button id="bReplay"><i class="ti ti-refresh"></i><span data-t="再看一次">再看一次</span></button>
+  <button id="bGame" class="main" disabled><i class="ti ti-bulb"></i><span data-t="点亮圣诞树">点亮圣诞树</span></button>
+  <button id="bListen" class="main" hidden><i class="ti ti-volume"></i><span data-t="听一听">听一听</span></button>
+  <button id="bEnd" hidden><i class="ti ti-x"></i><span data-t="结束游戏">结束游戏</span></button>
+  <span class="sep"></span>
+  <button id="bLang" class="ico" aria-label="语言"><span id="langLab" class="py" style="font-size:.9rem">中</span></button>
+  <button id="bFull" class="ico" aria-label="全屏"><i class="ti ti-maximize"></i></button>
+</div>
+
+<div class="sheet" id="sheet"></div>
+<canvas id="fx"></canvas>
+
+<script src="audio/recorded.js?v=20261125c"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const REC = new Set(window.RECORDED || []);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('pyfj-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('pyfj-' + k, JSON.stringify(v)); } catch (e) { /* 忽略 */ } },
+  };
+
+  /* ---------- 界面翻译（和主站共用语言设置） ---------- */
+  const T = {
+    '点一下，打开贺卡': ['Tryk for at åbne kortet', 'Tap to open the card'],
+    '再看一次': ['Se igen', 'Play again'], '点亮圣诞树': ['Tænd juletræet', 'Light up the tree'],
+    '听一听': ['Lyt', 'Listen'], '结束游戏': ['Stop spillet', 'End game'], '送给': ['Til', 'To'], '我是': ['Fra', 'From'],
+    '几个队？': ['Hvor mange hold?', 'How many teams?'], '几个彩球？': ['Hvor mange kugler?', 'How many baubles?'],
+    '开始': ['Start', 'Start'], '红队': ['Rødt hold', 'Red team'], '黄队': ['Gult hold', 'Yellow team'], '蓝队': ['Blåt hold', 'Blue team'], '绿队': ['Grønt hold', 'Green team'],
+    '，仔细听！': [' – lyt godt efter!', ' – listen carefully!'], '点“听一听”': ['Tryk på „Lyt“', 'Press "Listen"'],
+    '赢啦！': ['vinder!', 'wins!'], '平局！': ['Uafgjort!', 'It\'s a tie!'], '再玩一次': ['Spil igen', 'Play again'], '关闭': ['Luk', 'Close'],
+    '圣诞树亮啦！': ['Juletræet lyser!', 'The tree is lit!'], '读一读': ['Lyt', 'Listen'],
+  };
+  const LANGS = ['zh', 'da', 'en'];
+  let LANG = store.get('lang', 'zh'); if (!LANGS.includes(LANG)) LANG = 'zh';
+  const tx = (s) => (LANG === 'zh' || !T[s] ? s : T[s][LANG === 'da' ? 0 : 1] || s);
+  function applyLang() {
+    $$('[data-t]').forEach((el) => { el.textContent = tx(el.dataset.t); });
+    $('#langLab').textContent = { zh: '中', da: 'DA', en: 'EN' }[LANG];
+    $('#bMusic').title = { zh: '音乐', da: 'Musik', en: 'Music' }[LANG];
+    $('#bFull').title = { zh: '全屏', da: 'Fuld skærm', en: 'Full screen' }[LANG];
+  }
+
+  /* ---------- 内容：学过的拼音和汉字 ---------- */
+  const LETTERS = ['a', 'o', 'e', 'i', 'u', 'ü', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r'];
+  /* 彩球在树上的位置（600×760 的画布里），从上到下 1-2-3-4-5-4-5 排 */
+  const POS = [[300, 150], [268, 206], [332, 206], [236, 262], [300, 266], [364, 262], [206, 320], [268, 326], [332, 326], [394, 320],
+    [180, 380], [240, 388], [300, 392], [360, 388], [420, 380], [206, 446], [270, 452], [330, 452], [394, 446], [154, 504], [226, 512], [300, 516], [374, 512], [446, 504]];
+  /* 每个位置挂哪个拼音（固定的“打乱”顺序，树顶是 a） */
+  const ORDER = ['a', 'b', 'o', 'm', 'e', 'p', 'i', 'zh', 'f', 'u', 'd', 'ch', 'ü', 'sh', 't', 'g', 'n', 'r', 'l', 'k', 'j', 'h', 'q', 'x'];
+  const BCOL = [['#D9734E', '#F0A27F'], ['#E3B23C', '#F7D77E'], ['#4E7397', '#8DB2D6'], ['#5F7F65', '#9DB5A0'], ['#B9573A', '#E58E6E'], ['#7FA3C7', '#B9D1E8']];
+  const HZ = [ // 字, 拼音, 录音名, 图
+    ['一', 'yī', 'yi1', ['Star', 1]], ['二', 'èr', 'er4', ['Star', 2]], ['三', 'sān', 'san1', ['Star', 3]], ['十', 'shí', 'shi2', ['Keycap 10', 1]],
+    ['人', 'rén', 'ren2', ['Person standing*', 1]], ['上', 'shàng', 'shang4', ['Up arrow', 1]], ['下', 'xià', 'xia4', ['Down arrow', 1]],
+    ['大', 'dà', 'da4', ['Elephant', 1]], ['小', 'xiǎo', 'xiao3', ['Mouse face', 1]], ['口', 'kǒu', 'kou3', ['Mouth', 1]], ['日', 'rì', 'ri4', ['Sun', 1]],
+  ];
+  const EMO = { 'Star': '⭐', 'Keycap 10': '🔟', 'Person standing*': '🧍', 'Up arrow': '⬆️', 'Down arrow': '⬇️', 'Elephant': '🐘', 'Mouse face': '🐭', 'Mouth': '👄', 'Sun': '☀️' };
+  const GPOS = [[78, 618], [166, 612], [254, 620], [346, 620], [434, 612], [522, 618], [122, 700], [211, 706], [300, 700], [389, 706], [478, 700]];
+  const GCOL = ['#D9734E', '#4E7397', '#5F7F65', '#E3B23C', '#1F2A44', '#B9573A', '#7FA3C7', '#A67C14', '#5F7F65', '#D9734E', '#4E7397'];
+  const FLBASE = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
+  const flUrl = (n) => { const skin = n.endsWith('*'); n = n.replace('*', ''); const f = n.toLowerCase().replace(/ /g, '_');
+    return skin ? `${FLBASE}${encodeURIComponent(n)}/Default/3D/${f}_3d_default.png` : `${FLBASE}${encodeURIComponent(n)}/3D/${f}_3d.png`; };
+  window.xmFallback = (img) => { const s = document.createElement('span'); s.textContent = img.dataset.e; img.replaceWith(s); };
+
+  /* ---------- 封面人物（原创线稿） ---------- */
+  const SANTA = `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <path d="M118 760 Q128 596 300 584 Q472 596 482 760Z" fill="#C8553A"/>
+    <rect x="132" y="664" width="336" height="42" fill="#1F2A44"/>
+    <rect x="284" y="584" width="32" height="80" fill="#FBF7F0"/><rect x="284" y="706" width="32" height="60" fill="#FBF7F0"/>
+    <rect x="266" y="654" width="68" height="62" rx="10" fill="none" stroke="#E3B23C" stroke-width="11"/>
+    <circle cx="140" cy="712" r="40" fill="#5F7F65"/><circle cx="460" cy="712" r="40" fill="#5F7F65"/>
+    <path d="M110 690 Q140 676 170 690" stroke="#9DB5A0" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M430 690 Q460 676 490 690" stroke="#9DB5A0" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <g fill="#fff" stroke="#E2D8C8" stroke-width="5">
+      <path d="M168 372 Q152 520 228 584 Q264 618 300 616 Q336 618 372 584 Q448 520 432 372 Q300 414 168 372Z"/>
+    </g>
+    <g fill="#fff"><circle cx="196" cy="512" r="34"/><circle cx="404" cy="512" r="34"/><circle cx="226" cy="560" r="36"/><circle cx="374" cy="560" r="36"/><circle cx="262" cy="594" r="34"/><circle cx="338" cy="594" r="34"/><circle cx="300" cy="604" r="34"/></g>
+    <ellipse cx="300" cy="356" rx="124" ry="110" fill="#F4CDB0"/>
+    <circle cx="218" cy="392" r="24" fill="#EFA48C" opacity=".75"/><circle cx="382" cy="392" r="24" fill="#EFA48C" opacity=".75"/>
+    <ellipse cx="252" cy="348" rx="14" ry="17" fill="#1F2A44"/><ellipse cx="348" cy="348" rx="14" ry="17" fill="#1F2A44"/>
+    <circle cx="257" cy="341" r="5" fill="#fff"/><circle cx="353" cy="341" r="5" fill="#fff"/>
+    <path d="M232 314 Q252 302 272 314" stroke="#E2D8C8" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M328 314 Q348 302 368 314" stroke="#E2D8C8" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M232 314 Q252 302 272 314" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M328 314 Q348 302 368 314" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M282 446 Q300 466 318 446Z" fill="#C8553A"/>
+    <path d="M300 408 Q262 384 222 404 Q232 444 300 424 Q368 444 378 404 Q338 384 300 408Z" fill="#fff" stroke="#E2D8C8" stroke-width="5"/>
+    <circle cx="300" cy="394" r="22" fill="#E58E73"/><circle cx="292" cy="386" r="6" fill="#fff" opacity=".6"/>
+    <path d="M176 292 C182 168 250 112 332 110 C414 108 472 150 492 208 L470 218 C454 192 428 186 420 236 L424 292Z" fill="#C8553A"/>
+    <path d="M214 270 C222 186 268 140 326 134" stroke="#E07A5F" stroke-width="12" fill="none" stroke-linecap="round" opacity=".7"/>
+    <circle cx="490" cy="216" r="34" fill="#fff" stroke="#E2D8C8" stroke-width="5"/>
+    <rect x="158" y="262" width="284" height="60" rx="30" fill="#FBF7F0" stroke="#E2D8C8" stroke-width="5"/>
+  </svg>`;
+  const DEER = `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <path d="M140 760 Q150 600 300 590 Q450 600 460 760Z" fill="#A9774F"/>
+    <ellipse cx="300" cy="730" rx="96" ry="72" fill="#E9C9A2"/>
+    <g stroke="#8A5A3A" stroke-width="24" stroke-linecap="round" fill="none">
+      <path d="M238 232 Q196 170 206 92"/><path d="M212 168 Q166 158 142 112"/><path d="M208 118 Q232 92 250 66"/>
+      <path d="M362 232 Q404 170 394 92"/><path d="M388 168 Q434 158 458 112"/><path d="M392 118 Q368 92 350 66"/>
+    </g>
+    <g transform="rotate(-28 176 282)"><ellipse cx="176" cy="282" rx="54" ry="26" fill="#A9774F"/><ellipse cx="170" cy="282" rx="34" ry="13" fill="#EFA48C"/></g>
+    <g transform="rotate(28 424 282)"><ellipse cx="424" cy="282" rx="54" ry="26" fill="#A9774F"/><ellipse cx="430" cy="282" rx="34" ry="13" fill="#EFA48C"/></g>
+    <path d="M300 204 C392 204 428 272 422 344 C416 424 382 484 362 524 Q300 566 238 524 C218 484 184 424 178 344 C172 272 208 204 300 204Z" fill="#B98559"/>
+    <path d="M276 212 Q290 196 300 214 Q312 194 326 212" fill="#8A5A3A"/>
+    <ellipse cx="300" cy="474" rx="86" ry="64" fill="#E9C9A2"/>
+    <circle cx="222" cy="398" r="22" fill="#EFA48C" opacity=".7"/><circle cx="378" cy="398" r="22" fill="#EFA48C" opacity=".7"/>
+    <ellipse cx="256" cy="334" rx="17" ry="21" fill="#1F2A44"/><ellipse cx="344" cy="334" rx="17" ry="21" fill="#1F2A44"/>
+    <circle cx="262" cy="326" r="6" fill="#fff"/><circle cx="350" cy="326" r="6" fill="#fff"/>
+    <circle cx="300" cy="440" r="54" fill="#F2A08A" opacity=".35"/>
+    <circle cx="300" cy="440" r="36" fill="#D9473A"/><circle cx="288" cy="428" r="10" fill="#fff" opacity=".6"/>
+    <path d="M280 494 Q300 512 320 494" stroke="#1F2A44" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M172 600 Q300 652 428 600 L436 652 Q300 704 164 652Z" fill="#7E9E84"/>
+    <path d="M200 620 L196 668 M250 634 L248 684 M300 640 L300 690 M350 634 L352 684 M400 620 L404 668" stroke="#FBF7F0" stroke-width="10" stroke-linecap="round"/>
+    <path d="M380 652 L404 756 L452 744 L420 640Z" fill="#5F7F65"/><path d="M398 724 L448 712" stroke="#FBF7F0" stroke-width="8"/>
+  </svg>`;
+  let cover = store.get('xmas-cover', 'santa');
+  function setCover(c) {
+    cover = c; store.set('xmas-cover', c);
+    $$('[data-cover]').forEach((f) => { f.innerHTML = c === 'deer' ? DEER : SANTA; });
+    $$('#coverPick button').forEach((b) => b.classList.toggle('sel', b.dataset.c === c));
+  }
+
+  /* ---------- 画树 ---------- */
+  function tierPath(a, b, w, n) {
+    let d = `M300 ${a} Q${300 - w * 0.42} ${a + (b - a) * 0.62} ${300 - w} ${b}`;
+    const st = (2 * w) / n;
+    for (let i = 0; i < n; i++) { const x1 = 300 - w + st * (i + 1); d += ` Q${x1 - st / 2} ${b + 22} ${x1} ${b}`; }
+    return d + ` Q${300 + w * 0.42} ${a + (b - a) * 0.62} 300 ${a}Z`;
+  }
+  function drawTree() {
+    const tiers = [[310, 548, 256, 7, '#5F7F65'], [220, 418, 200, 6, '#6B8B71'], [140, 306, 148, 5, '#789A7E'], [72, 206, 98, 4, '#87A88C']];
+    let s = `<defs><linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <ellipse cx="300" cy="664" rx="270" ry="40" fill="#EFE6D8"/>
+      <g class="part" style="--d:0s"><rect x="276" y="530" width="48" height="80" rx="8" fill="#8A5A3A"/><rect x="284" y="536" width="10" height="70" rx="5" fill="#A9774F"/></g>`;
+    tiers.forEach(([a, b, w, n, c], i) => {
+      const y1 = a + (b - a) * 0.7, y2 = a + (b - a) * 0.9;
+      s += `<g class="part" style="--d:${0.2 + i * 0.22}s"><path d="${tierPath(a, b, w, n)}" fill="${c}"/><path d="${tierPath(a, b, w, n)}" fill="url(#shine)"/>
+        <path d="M${300 - w * 0.62} ${y1} Q300 ${y2 + 18} ${300 + w * 0.66} ${y1 - 14}" fill="none" stroke="#F6E7B8" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 15"/></g>`;
+    });
+    $('#tree').innerHTML = s;
+    const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 42, a = (i * Math.PI) / 5 - Math.PI / 2; pts.push((Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1)); }
+    $('#starpath').setAttribute('d', 'M' + pts.join(' L') + 'Z');
+  }
+
+  /* ---------- 彩球和礼物 ---------- */
+  const balls = [], gifts = [];
+  function buildOrnaments() {
+    const orn = $('#orn'); let h = '';
+    ORDER.forEach((L, i) => {
+      const [x, y] = POS[i], col = BCOL[i % BCOL.length], fx = rnd(-60, 60) + 'cqw', fy = (-60 - rnd(0, 40)) + 'cqw';
+      h += `<button class="ball" data-i="${i}" style="left:${x / 6}%;top:${y / 7.6}%;--fx:${fx};--fy:${fy};--c:${col[0]};--c2:${col[1]}" aria-label="${L}">
+        <span class="bb${L.length > 1 ? ' two' : ''}" style="--sd:${(-rnd(0, 3)).toFixed(2)}s">${L}</span></button>`;
+    });
+    HZ.forEach(([z], i) => {
+      const [x, y] = GPOS[i], c = GCOL[i];
+      h += `<button class="gift" data-g="${i}" style="left:${x / 6}%;top:${y / 7.6}%;--c:${c};--rib:${c === '#E3B23C' || c === '#A67C14' ? '#FBF7F0' : '#F6E7B8'}" aria-label="${z}">
+        <span class="gl"><svg class="bow" viewBox="0 0 60 40"><path d="M30 30 Q8 2 4 18 Q2 34 30 30Z M30 30 Q52 2 56 18 Q58 34 30 30Z" fill="${c === '#E3B23C' || c === '#A67C14' ? '#FBF7F0' : '#F6E7B8'}" stroke="rgba(0,0,0,.12)" stroke-width="2"/><circle cx="30" cy="29" r="6" fill="${c === '#E3B23C' || c === '#A67C14' ? '#FBF7F0' : '#F6E7B8'}"/></svg></span>
+        <span class="gb">${z}</span></button>`;
+    });
+    orn.innerHTML = h;
+    balls.length = 0; gifts.length = 0;
+    $$('.ball', orn).forEach((b) => balls.push(b));
+    $$('.gift', orn).forEach((g) => gifts.push(g));
+  }
+
+  /* ---------- 声音：合成音乐和效果音 ---------- */
+  let AC = null, master, musBus, sfxBus, noiseBuf, musicOn = store.get('xmas-music', true), musTimer = null, nextBar = 0, barIdx = 0;
+  function ac() {
+    if (!AC) {
+      try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+      musBus = AC.createGain(); musBus.gain.value = musicOn ? 0.55 : 0; musBus.connect(master);
+      sfxBus = AC.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  const N = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function bell(f, t, dur, vol, dest) {
+    const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain();
+    o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4.02;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g2.gain.setValueAtTime(vol * 0.3, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.25);
+    o.connect(g); o2.connect(g2); g.connect(dest); g2.connect(dest); o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function pluck(f, t, dur, vol, dest, type = 'triangle') {
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function jingle(t, vol, dest) {
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf;
+    f.type = 'bandpass'; f.frequency.value = 8000; f.Q.value = 5; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + 0.1);
+  }
+  /* 《铃儿响叮当》副歌（1857 年的曲子，公有领域），八音盒风格 */
+  const MEL = [[76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4],
+    [77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5], [76, 1], [74, 1], [74, 1], [76, 1], [74, 2], [79, 2],
+    [76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4],
+    [77, 1], [77, 1], [77, 1], [77, 1], [77, 1], [76, 1], [76, 1], [76, 0.5], [76, 0.5], [79, 1], [79, 1], [77, 1], [74, 1], [72, 4]];
+  const ROOTS = [48, 48, 48, 48, 53, 48, 50, 43, 48, 48, 48, 48, 53, 48, 43, 48];
+  const BARS = Array.from({ length: 16 }, () => []);
+  (() => { let at = 0; MEL.forEach(([m, l]) => { BARS[Math.floor(at / 4)].push([m, at % 4, l]); at += l; }); })();
+  const BEAT = 0.3;
+  function scheduleBar(i, t0) {
+    BARS[i].forEach(([m, at, l]) => bell(N(m), t0 + at * BEAT, Math.max(0.5, l * BEAT + 0.35), 0.16, musBus));
+    const r = ROOTS[i], third = 4;
+    pluck(N(r), t0, 0.5, 0.11, musBus); pluck(N(r + 7), t0 + 2 * BEAT, 0.45, 0.08, musBus);
+    [r + 12, r + 12 + third, r + 19].forEach((m) => { bell(N(m + 12), t0 + BEAT, 0.5, 0.025, musBus); bell(N(m + 12), t0 + 3 * BEAT, 0.5, 0.022, musBus); });
+    for (let k = 0; k < 4; k++) { jingle(t0 + k * BEAT, 0.07, musBus); jingle(t0 + (k + 0.5) * BEAT, 0.035, musBus); }
+  }
+  function startMusic() {
+    if (!ac() || musTimer) return;
+    nextBar = AC.currentTime + 0.15; barIdx = 0;
+    const tick = () => { while (nextBar < AC.currentTime + 1.2) { scheduleBar(barIdx, nextBar); nextBar += 4 * BEAT; barIdx = (barIdx + 1) % 16; } };
+    tick(); musTimer = setInterval(tick, 250);
+  }
+  function stopMusic() { clearInterval(musTimer); musTimer = null; }
+  function setMusic(on) {
+    musicOn = on; store.set('xmas-music', on);
+    $('#bMusic').classList.toggle('off', !on); $('#bMusic i').className = 'ti ' + (on ? 'ti-music' : 'ti-music-off');
+    if (!AC) return;
+    musBus.gain.cancelScheduledValues(AC.currentTime); musBus.gain.setTargetAtTime(on ? 0.55 : 0, AC.currentTime, 0.15);
+    if (on && opened) startMusic(); if (!on) setTimeout(() => { if (!musicOn) stopMusic(); }, 600);
+  }
+  function duck(on) { if (!AC || !musicOn) return; musBus.gain.setTargetAtTime(on ? 0.12 : 0.55, AC.currentTime, 0.08); }
+
+  const sfx = {
+    chime(i) { if (!ac()) return; const sc = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93]; bell(N(sc[i % sc.length]), AC.currentTime, 0.7, 0.07, sfxBus); },
+    thump() { if (!ac()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.14);
+      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.2); },
+    star() { if (!ac()) return; const t = AC.currentTime; [79, 84, 88, 91, 96].forEach((m, i) => bell(N(m), t + i * 0.07, 1.1, 0.07, sfxBus)); },
+    ok() { if (!ac()) return; const t = AC.currentTime; [76, 81, 88].forEach((m, i) => bell(N(m), t + i * 0.08, 0.8, 0.1, sfxBus)); },
+    bad() { if (!ac()) return; const t = AC.currentTime; pluck(N(55), t, 0.25, 0.14, sfxBus, 'sine'); pluck(N(52), t + 0.16, 0.35, 0.14, sfxBus, 'sine'); },
+    win() { if (!ac()) return; const t = AC.currentTime; [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => bell(N(m), t + i * 0.12, 1.2, 0.1, sfxBus)); for (let k = 0; k < 16; k++) jingle(t + k * 0.09, 0.12, sfxBus); },
+  };
+
+  /* 老师录音：录了才播（不使用合成语音） */
+  let curAudio = null;
+  function playRec(names) {
+    const name = (Array.isArray(names) ? names : [names]).find((n) => REC.has(n));
+    if (!name) return Promise.resolve(false);
+    return new Promise((res) => {
+      try { if (curAudio) curAudio.pause(); } catch (e) { /* 忽略 */ }
+      const a = new Audio('audio/' + name + '.mp3'); curAudio = a; duck(true);
+      const done = () => { duck(false); res(true); };
+      a.onended = done; a.onerror = done; a.play().catch(done);
+    });
+  }
+  const letterRec = (L) => 'letter-' + (L === 'ü' ? 'v' : L);
+
+  /* ---------- 雪花和庆祝粒子 ---------- */
+  const snowCv = $('#snow'), sctx = snowCv.getContext('2d'), fxCv = $('#fx'), fctx = fxCv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, flakes = [], parts = [], sleighOn = false;
+  function size() {
+    DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    [snowCv, fxCv].forEach((c) => { c.width = W * DPR; c.height = H * DPR; });
+    const n = Math.round((W * H) / (RM ? 30000 : 9000));
+    flakes = Array.from({ length: n }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(0.8, 3.2), v: rnd(0.25, 1.1), ph: rnd(0, 6) }));
+  }
+  function burst(n = 140) {
+    if (RM) return;
+    const cols = ['#D9734E', '#E3B23C', '#9DB5A0', '#7FA3C7', '#FBF7F0', '#F7D77E'];
+    for (let i = 0; i < n; i++) { const left = i % 2 === 0, a = left ? rnd(-1.35, -0.8) : rnd(-2.35, -1.8), v = rnd(9, 18);
+      parts.push({ x: left ? 0 : W, y: H * 0.95, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.28, r: rnd(4, 8), c: pick(cols), rot: rnd(0, 6), vr: rnd(-0.2, 0.2), k: Math.random() < 0.3 ? 'star' : 'rect', a: 1 }); }
+  }
+  function sparkleAt(x, y, n = 18) {
+    if (RM) return;
+    for (let i = 0; i < n; i++) { const a = rnd(0, 6.3), v = rnd(1.5, 5); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.05, r: rnd(3, 6), c: pick(['#E3B23C', '#FBF7F0', '#F7D77E']), rot: 0, vr: 0.1, k: 'star', a: 1, fade: 0.025 }); }
+  }
+  const starShape = (ctx, r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = (i * Math.PI) / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
+  function loop(t) {
+    sctx.setTransform(DPR, 0, 0, DPR, 0, 0); sctx.clearRect(0, 0, W, H); sctx.fillStyle = '#FFFFFF';
+    for (const f of flakes) { f.y += f.v; f.x += Math.sin(t / 1400 + f.ph) * 0.35; if (f.y > H + 5) { f.y = -5; f.x = rnd(0, W); }
+      sctx.globalAlpha = 0.35 + f.r / 6; sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 6.283); sctx.fill(); }
+    sctx.globalAlpha = 1;
+    if (sleighOn && !RM) { const r = $('#sleigh').getBoundingClientRect(); if (r.width) for (let k = 0; k < 2; k++) parts.push({ x: r.left + r.width * 0.08 + rnd(-6, 6), y: r.top + r.height * 0.8 + rnd(-6, 6), vx: rnd(-1, 0), vy: rnd(0.2, 1), g: 0.01, r: rnd(2, 4), c: pick(['#E3B23C', '#F7D77E', '#FFFFFF']), rot: 0, vr: 0.1, k: 'star', a: 1, fade: 0.018 }); }
+    fctx.setTransform(DPR, 0, 0, DPR, 0, 0); fctx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.vx *= 0.99; p.vy = p.vy * 0.99 + p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; if (p.fade) p.a -= p.fade;
+      if (p.a <= 0 || p.y > H + 40) { parts.splice(i, 1); continue; }
+      fctx.save(); fctx.globalAlpha = Math.max(0, p.a); fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.fillStyle = p.c;
+      if (p.k === 'star') starShape(fctx, p.r); else fctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+      fctx.restore();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 流程：雪橇 → 贺卡落下 → 打开 → 树长出 → 装饰 → 祝福 ---------- */
+  const card = $('#card'), tree = $('#tree'), topstar = $('#topstar');
+  let run = 0, opened = false, built = false, landed = false;
+  function resetCard() {
+    run++; opened = false; built = false; landed = false;
+    endGame(true);
+    card.classList.add('snap'); card.classList.remove('open', 'ready', 'drop'); void card.offsetWidth; card.classList.remove('snap');
+    tree.classList.remove('grow'); topstar.classList.remove('in', 'shine', 'dim');
+    balls.forEach((b) => { b.classList.remove('in', 'pearl', 'off', 'glow'); });
+    gifts.forEach((g) => g.classList.remove('in'));
+    $$('.gc').forEach((g) => g.classList.remove('lit'));
+    $('#bGame').disabled = true; $('#hint').classList.remove('on');
+  }
+  async function intro() {
+    resetCard(); const my = run;
+    if (RM) { card.classList.remove('away'); landed = true; card.classList.add('ready'); $('#hint').classList.add('on'); return; }
+    card.classList.add('away');
+    const sl = $('#sleigh'); sl.classList.remove('fly'); void sl.offsetWidth; sl.classList.add('fly'); sleighOn = true;
+    setTimeout(() => { sleighOn = false; }, 5200);
+    await sleep(1900); if (my !== run) return;
+    card.classList.remove('away'); card.classList.add('drop');
+    await sleep(1750); if (my !== run) return;
+    card.classList.remove('drop'); card.classList.add('ready'); landed = true; $('#hint').classList.add('on');
+  }
+  async function openCard() {
+    if (opened || !landed) return;
+    opened = true; const my = run;
+    ac(); if (musicOn) startMusic();
+    $('#hint').classList.remove('on'); card.classList.remove('ready'); card.classList.add('open');
+    const cr = card.getBoundingClientRect(); sparkleAt(cr.left + cr.width / 2, cr.top + cr.height / 2, 30);
+    await sleep(RM ? 300 : 1500); if (my !== run) return;
+    tree.classList.add('grow');
+    await sleep(RM ? 100 : 1250); if (my !== run) return;
+    topstar.classList.add('in'); sfx.star();
+    await sleep(RM ? 100 : 600); if (my !== run) return;
+    for (let i = 0; i < balls.length; i++) { balls[i].classList.add('in'); if (i % 2 === 0 || RM) sfx.chime(i); if (!RM) await sleep(95); if (my !== run) return; }
+    await sleep(RM ? 100 : 900); if (my !== run) return;
+    for (let i = 0; i < gifts.length; i++) { gifts[i].classList.add('in'); if (!RM) { setTimeout(() => sfx.thump(), 420); await sleep(130); } if (my !== run) return; }
+    await sleep(RM ? 100 : 1000); if (my !== run) return;
+    await finale(my);
+  }
+  async function finale(my) {
+    topstar.classList.add('shine');
+    const st = topstar.getBoundingClientRect(); sparkleAt(st.left + st.width / 2, st.top + st.height / 2, 30); sfx.star();
+    const gcs = $$('.gc');
+    for (let i = 0; i < gcs.length; i++) { gcs[i].classList.add('lit'); sfx.chime(i + 2); await sleep(RM ? 40 : 320); if (my !== run) return; }
+    burst(); built = true; $('#bGame').disabled = false;
+    playRec('fb-xmas');
+  }
+
+  /* ---------- 点彩球、点礼物 ---------- */
+  function hitBall(b) {
+    const bb = $('.bb', b); bb.classList.remove('hit'); void bb.offsetWidth; bb.classList.add('hit');
+  }
+  function onBall(b) {
+    const i = +b.dataset.i, L = ORDER[i];
+    if (game) return gameClick(i);
+    hitBall(b); sfx.chime(i);
+    const r = b.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 12);
+    playRec(letterRec(L));
+  }
+  function onGift(g) {
+    if (game) return;
+    const i = +g.dataset.g, [z, py, syl, [pic, n]] = HZ[i];
+    g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit'); sfx.ok();
+    const recName = ['hz-' + syl, syl].find((x) => REC.has(x));
+    setTimeout(() => {
+      const imgs = Array.from({ length: n }, (_, k) => `<img src="${flUrl(pic)}" alt="" data-e="${EMO[pic]}" style="animation-delay:${0.15 + k * 0.15}s" onerror="xmFallback(this)">`).join('');
+      openSheet(`<div class="panel hz-panel"><button class="x" data-close aria-label="${tx('关闭')}"><i class="ti ti-x"></i></button>
+        <div class="hz-py">${py}</div><div class="hz-big">${z}</div><div class="hz-pic">${imgs}</div>
+        ${recName ? `<button class="go" data-say><i class="ti ti-volume"></i>${tx('读一读')}</button>` : ''}</div>`, (e) => {
+        if (e.target.closest('[data-say]')) playRec(recName);
+      });
+      if (recName) playRec(recName);
+    }, 380);
+  }
+  function openSheet(html, onClick) {
+    const sh = $('#sheet'); sh.innerHTML = html; sh.classList.add('on');
+    sh.onclick = (e) => { if (e.target === sh || e.target.closest('[data-close]')) { closeSheet(); return; } onClick && onClick(e); };
+  }
+  function closeSheet() { const sh = $('#sheet'); sh.classList.remove('on'); sh.innerHTML = ''; }
+
+  /* ---------- 游戏：点亮圣诞树（2–4 队） ---------- */
+  const TEAMS = [['红队', '#D9734E', '#F0A27F'], ['黄队', '#E3B23C', '#F7D77E'], ['蓝队', '#4E7397', '#8DB2D6'], ['绿队', '#5F7F65', '#9DB5A0']];
+  let game = null;
+  let gOpt = store.get('xmas-game', { n: 4, k: 12 });
+  function setupGame() {
+    const segN = [2, 3, 4].map((v) => `<button data-n="${v}" class="${gOpt.n === v ? 'sel' : ''}">${v}</button>`).join('');
+    const segK = [12, 24].map((v) => `<button data-k="${v}" class="${gOpt.k === v ? 'sel' : ''}">${v}</button>`).join('');
+    openSheet(`<div class="panel"><button class="x" data-close aria-label="${tx('关闭')}"><i class="ti ti-x"></i></button>
+      <h2>🎄 ${tx('点亮圣诞树')}</h2>
+      <div class="opt"><div class="lab">${tx('几个队？')}</div><div class="seg">${segN}</div></div>
+      <div class="opt"><div class="lab">${tx('几个彩球？')}</div><div class="seg">${segK}</div></div>
+      <button class="go" data-start><i class="ti ti-player-play"></i>${tx('开始')}</button></div>`, (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.n) { gOpt.n = +b.dataset.n; $$('[data-n]').forEach((x) => x.classList.toggle('sel', x === b)); }
+      if (b.dataset.k) { gOpt.k = +b.dataset.k; $$('[data-k]').forEach((x) => x.classList.toggle('sel', x === b)); }
+      if ('start' in b.dataset) { store.set('xmas-game', gOpt); closeSheet(); startGame(); }
+    });
+  }
+  function startGame() {
+    const ids = shuffle(balls.map((_, i) => i)).slice(0, gOpt.k);
+    game = { n: gOpt.n, sc: Array(gOpt.n).fill(0), turn: 0, left: new Set(ids), target: null, tries: 0, busy: false };
+    balls.forEach((b, i) => { b.classList.remove('glow'); b.style.removeProperty('--gc'); b.classList.toggle('off', game.left.has(i)); b.classList.toggle('pearl', !game.left.has(i)); });
+    topstar.classList.remove('shine'); topstar.classList.add('dim');
+    $('#bGame').hidden = true; $('#bReplay').hidden = true; $('#bListen').hidden = false; $('#bEnd').hidden = false;
+    $('#hud').classList.add('on'); renderHud(tx('点“听一听”'));
+  }
+  function renderHud(msg) {
+    if (!game) return;
+    $('#chips').innerHTML = TEAMS.slice(0, game.n).map(([nm, c], i) => `<span class="tsc ${game.turn === i ? 'on' : ''}" style="--c:${c}"><i></i>${tx(nm)} <b>${game.sc[i]}</b></span>`).join('');
+    if (msg != null) $('#msg').textContent = msg;
+  }
+  function listen() {
+    if (!game || game.busy) return;
+    if (game.target == null) {
+      if (!game.left.size) return;
+      game.target = pick([...game.left]); game.tries = 0;
+      renderHud(tx(TEAMS[game.turn][0]) + tx('，仔细听！'));
+    }
+    playRec(letterRec(ORDER[game.target]));
+  }
+  async function gameClick(i) {
+    const g = game, b = balls[i];
+    if (g.busy) return;
+    if (g.target == null) { hitBall(b); return; }
+    if (i === g.target) {
+      g.busy = true; const [, c, c2] = TEAMS[g.turn];
+      b.classList.remove('off'); b.style.setProperty('--c', c); b.style.setProperty('--c2', c2); b.classList.add('glow'); hitBall(b);
+      const r = b.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 24); sfx.ok();
+      g.sc[g.turn]++; g.left.delete(i); g.target = null;
+      renderHud();
+      await sleep(350); await playRec(letterRec(ORDER[i]));
+      await playRec([pick(['fb-zhenbang', 'fb-dadui', 'fb-lihai'])].concat(['fb-zhenbang', 'fb-dadui', 'fb-lihai']));
+      if (game !== g) return;
+      g.busy = false; nextTurn();
+    } else {
+      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.bad(); g.tries++;
+      if (g.tries >= 2) {
+        g.busy = true; const t = balls[g.target];
+        t.classList.remove('off'); t.classList.add('pearl', 'blink');
+        await playRec(letterRec(ORDER[g.target]));
+        await sleep(1400); t.classList.remove('blink');
+        if (game !== g) return;
+        g.left.delete(g.target); g.target = null; g.busy = false; nextTurn();
+      } else {
+        await sleep(450); if (game === g && g.target != null) { playRec(['fb-zaishi', 'fb-jiayou']).then(() => { if (game === g && g.target != null) playRec(letterRec(ORDER[g.target])); }); }
+      }
+    }
+  }
+  function nextTurn() {
+    if (!game) return;
+    if (!game.left.size) return gameOver();
+    game.turn = (game.turn + 1) % game.n; renderHud(tx('点“听一听”'));
+  }
+  async function gameOver() {
+    const g = game; renderHud(tx('圣诞树亮啦！'));
+    topstar.classList.remove('dim'); topstar.classList.add('shine', 'spin'); setTimeout(() => topstar.classList.remove('spin'), 1100);
+    sfx.win(); burst(200); setTimeout(() => burst(120), 600);
+    await sleep(1200); if (game !== g) return;
+    const m = Math.max(...g.sc), w = TEAMS.slice(0, g.n).filter((_, i) => g.sc[i] === m);
+    const title = w.length === 1 ? `🏆 ${tx(w[0][0])} ${tx('赢啦！')}` : `🏆 ${tx('平局！')}`;
+    openSheet(`<div class="panel"><div class="win-t">${title}</div>
+      <div class="win-row">${TEAMS.slice(0, g.n).map(([nm, c], i) => `<span class="tsc" style="--c:${c}"><i></i>${tx(nm)} <b>${g.sc[i]}</b></span>`).join('')}</div>
+      <button class="go" data-again><i class="ti ti-refresh"></i>${tx('再玩一次')}</button><button class="go ghost" data-close>${tx('关闭')}</button></div>`, (e) => {
+      if (e.target.closest('[data-again]')) { closeSheet(); startGame(); }
+    });
+    $('#sheet').addEventListener('click', function h(e) { if (!$('#sheet').classList.contains('on')) { $('#sheet').removeEventListener('click', h); if (game === g && !game.left.size) endGame(); } });
+    playRec(['fb-xmas', 'fb-ying']);
+  }
+  function endGame(silent) {
+    game = null;
+    balls.forEach((b, i) => { b.classList.remove('off', 'pearl', 'glow', 'blink'); const col = BCOL[i % BCOL.length]; b.style.setProperty('--c', col[0]); b.style.setProperty('--c2', col[1]); });
+    $('#hud').classList.remove('on');
+    $('#bGame').hidden = false; $('#bReplay').hidden = false; $('#bListen').hidden = true; $('#bEnd').hidden = true;
+    if (!silent && built) { topstar.classList.remove('dim'); topstar.classList.add('shine'); }
+  }
+
+  /* ---------- 绑定 ---------- */
+  function init() {
+    drawTree(); buildOrnaments(); setCover(cover); applyLang(); setMusic(musicOn);
+    const st = $('#stars'); let h = '';
+    for (let i = 0; i < 70; i++) h += `<span class="star-dot" style="left:${rnd(0, 100)}%;top:${rnd(0, 60)}%;animation-delay:${rnd(0, 3).toFixed(2)}s;transform:scale(${rnd(0.5, 1.4).toFixed(2)})"></span>`;
+    st.innerHTML = h;
+    size(); addEventListener('resize', size); requestAnimationFrame(loop);
+
+    card.addEventListener('click', (e) => {
+      const b = e.target.closest('.ball'), g = e.target.closest('.gift');
+      if (e.target.closest('input')) return;
+      if (!opened) { openCard(); return; }
+      if (b && b.classList.contains('in')) onBall(b);
+      else if (g && g.classList.contains('in')) onGift(g);
+      else if (e.target.closest('#topstar') && topstar.classList.contains('in') && !game) { topstar.classList.remove('spin'); void topstar.offsetWidth; topstar.classList.add('spin'); sfx.star(); const r = topstar.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 24); }
+    });
+    $('#tapBtn').onclick = openCard;
+    $('#coverPick').onclick = (e) => { const b = e.target.closest('button'); if (b) setCover(b.dataset.c); };
+    $('#bMusic').onclick = () => { ac(); setMusic(!musicOn); };
+    $('#bReplay').onclick = () => intro();
+    $('#bGame').onclick = () => { if (built) setupGame(); };
+    $('#bListen').onclick = () => { ac(); listen(); };
+    $('#bEnd').onclick = () => endGame();
+    $('#bLang').onclick = () => { LANG = LANGS[(LANGS.indexOf(LANG) + 1) % 3]; store.set('lang', LANG); applyLang(); if (game) renderHud(); };
+    $('#bFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); };
+    document.addEventListener('fullscreenchange', () => { $('#bFull i').className = 'ti ' + (document.fullscreenElement ? 'ti-minimize' : 'ti-maximize'); });
+    addEventListener('keydown', (e) => {
+      if (e.target.closest && e.target.closest('input')) return;
+      if ($('#sheet').classList.contains('on')) { if (e.key === 'Escape') closeSheet(); return; }
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (!opened) openCard(); else if (game) { ac(); listen(); } }
+      else if (e.key === 'm' || e.key === 'M') { ac(); setMusic(!musicOn); }
+      else if (e.key === 'f' || e.key === 'F') $('#bFull').click();
+    });
+    intro();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
