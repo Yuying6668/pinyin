@@ -544,21 +544,43 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     [r + 12, r + 12 + third, r + 19].forEach((m) => { bell(N(m + 12), t0 + BEAT, 0.5, 0.025, musBus); bell(N(m + 12), t0 + 3 * BEAT, 0.5, 0.022, musBus); });
     for (let k = 0; k < 4; k++) { jingle(t0 + k * BEAT, 0.07, musBus); jingle(t0 + (k + 0.5) * BEAT, 0.035, musBus); }
   }
-  function startMusic() {
+  function startSynth() {
     if (!ac() || musTimer) return;
     nextBar = AC.currentTime + 0.15; barIdx = 0;
     const tick = () => { while (nextBar < AC.currentTime + 1.2) { scheduleBar(barIdx, nextBar); nextBar += 4 * BEAT; barIdx = (barIdx + 1) % 16; } };
     tick(); musTimer = setInterval(tick, 250);
   }
-  function stopMusic() { clearInterval(musTimer); musTimer = null; }
+  function stopSynth() { clearInterval(musTimer); musTimer = null; }
+  /* 背景音乐：老师下载的《铃儿响叮当》录音（audio/sfx/jingle-music.mp3，循环播放）；放不出来时退回上面的八音盒合成音 */
+  let musEl = null, musFallback = false;
+  const MUS_VOL = 0.5;
+  function startMusic() {
+    ac();
+    if (musFallback) return startSynth();
+    if (!musEl) {
+      musEl = new Audio('audio/sfx/jingle-music.mp3'); musEl.loop = true; musEl.volume = MUS_VOL;
+      musEl.onerror = () => { musFallback = true; musEl = null; if (musicOn && opened) startSynth(); };
+    }
+    const p = musEl.play(); if (p && p.catch) p.catch(() => { musFallback = true; if (musEl) musEl.pause(); musEl = null; startSynth(); });
+  }
+  function stopMusic() { stopSynth(); if (musEl) musEl.pause(); }
+  /* 真实音效（audio/sfx/）：雪橇铃、拆礼物、答对答错、欢呼 */
+  const SFXF = {};
+  function sfxFile(n, vol = 1) {
+    try { const b = SFXF[n] || (SFXF[n] = new Audio('audio/sfx/' + n + '.mp3')); const el = b.cloneNode(); el.volume = vol; const p = el.play(); if (p && p.catch) p.catch(() => {}); return el; } catch (e) { return null; }
+  }
   function setMusic(on) {
     musicOn = on; store.set('xmas-music', on);
     $('#bMusic').classList.toggle('off', !on); $('#bMusic i').className = 'ti ' + (on ? 'ti-music' : 'ti-music-off');
     if (!AC) return;
     musBus.gain.cancelScheduledValues(AC.currentTime); musBus.gain.setTargetAtTime(on ? 0.55 : 0, AC.currentTime, 0.15);
-    if (on && opened) startMusic(); if (!on) setTimeout(() => { if (!musicOn) stopMusic(); }, 600);
+    if (on && opened) startMusic(); if (!on) { if (musEl) musEl.pause(); setTimeout(() => { if (!musicOn) stopSynth(); }, 600); }
   }
-  function duck(on) { if (!AC || !musicOn) return; musBus.gain.setTargetAtTime(on ? 0.12 : 0.55, AC.currentTime, 0.08); }
+  function duck(on) {
+    if (!musicOn) return;
+    if (musEl) musEl.volume = on ? 0.12 : MUS_VOL;
+    if (AC) musBus.gain.setTargetAtTime(on ? 0.12 : 0.55, AC.currentTime, 0.08);
+  }
 
   const sfx = {
     chime(i) { if (!ac()) return; const sc = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93]; bell(N(sc[i % sc.length]), AC.currentTime, 0.7, 0.07, sfxBus); },
@@ -701,6 +723,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     if (RM) { card.classList.remove('away'); landed = true; card.classList.add('ready'); $('#hint').classList.add('on'); return; }
     card.classList.add('away');
     const sl = $('#sleigh'); sl.classList.remove('fly'); void sl.offsetWidth; sl.classList.add('fly'); sleighOn = true;
+    sfxFile('sleigh-loop', 0.8); setTimeout(() => { if (my === run) sfxFile('hohoho', 0.9); }, 1500);
     setTimeout(() => { sleighOn = false; }, 5200);
     await sleep(1900); if (my !== run) return;
     card.classList.remove('away'); card.classList.add('drop');
@@ -747,7 +770,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
   function onGift(g) {
     if (game) return;
     const i = +g.dataset.g, [z, py, syl, [pic, n]] = HZ[i];
-    g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit'); sfx.ok();
+    g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit'); sfxFile('unwrap', 0.7);
     const recName = ['hz-' + syl, syl].find((x) => REC.has(x));
     setTimeout(() => {
       const imgs = Array.from({ length: n }, (_, k) => `<img src="${flUrl(pic)}" alt="" data-e="${EMO[pic]}" style="animation-delay:${0.15 + k * 0.15}s" onerror="xmFallback(this)">`).join('');
@@ -816,7 +839,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
       await sleep(700); if (game !== g) return;
       topstar.classList.remove('lvmode', 'pulse');
       await starShow(); if (game !== g) return;
-      topstar.classList.add('max');
+      topstar.classList.add('max'); sfxFile('yay', 0.9);
       if (!RM) { const plan = [[0, 0.2, 0.18], [350, 0.8, 0.15], [700, 0.35, 0.1], [1000, 0.65, 0.12], [1300, 0.1, 0.25], [1600, 0.9, 0.22], [1900, 0.5, 0.08], [2300, 0.25, 0.2], [2600, 0.75, 0.18], [3000, 0.5, 0.12]];
         plan.forEach(([ms, fx, fy]) => setTimeout(() => { if (game === g) rocket(fx * W, fy * H + rnd(-20, 20)); }, ms)); setTimeout(() => { if (game === g) burst(200); }, 1500); }
       playRec(['xmas-zhufu', 'fb-xmas', 'fb-ying']);
@@ -867,7 +890,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
       g.busy = true;
       const [c, c2] = g.solo ? BCOL[g.done % BCOL.length] : TEAMS[g.turn].slice(1);
       b.classList.remove('off'); b.style.setProperty('--c', c); b.style.setProperty('--c2', c2); b.classList.add('glow'); hitBall(b);
-      const r = b.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 30); sfx.ok();
+      const r = b.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 30); sfxFile('bells', 0.9);
       g.sc[g.turn]++; g.res[g.done] = 'ok'; g.left.delete(i); g.target = null;
       renderHud();
       await sleep(350); await playRec(letterRec(ORDER[i]));
@@ -875,7 +898,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
       if (game !== g) return;
       g.busy = false; nextTurn();
     } else {
-      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.bad(); g.tries++;
+      b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfxFile('wrong', 0.8); g.tries++;
       if (g.tries >= 2) {
         g.busy = true; const t = balls[g.target];
         t.classList.remove('off'); t.classList.add('pearl', 'blink');
@@ -899,6 +922,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-event
     const g = game; renderHud(tx('圣诞树亮啦！'));
     topstar.classList.remove('dim');
     await starShow(); if (game !== g) return;
+    sfxFile('yay', 0.9);
     await sleep(2600); if (game !== g) return;
     let title, row;
     if (g.solo) {
