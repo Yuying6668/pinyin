@@ -82,6 +82,7 @@
     if (!('speechSynthesis' in window)) return toast(tx('这个浏览器不能朗读，请用 Safari 或 Chrome'));
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 0.75; if (zh) u.voice = zh;
+    const off = voiceHold(); u.onend = off; u.onerror = off;
     speechSynthesis.speak(u);
   }
   /* 先播老师录音 audio/ge1.mp3，没有就让浏览器读代表汉字 */
@@ -90,6 +91,8 @@
     if (!REC.has(name) || missing.has(name)) return fallback();
     const a = new Audio('audio/' + name + '.mp3');
     let done = false; const fb = () => { if (!done) { done = true; missing.add(name); fallback(); } };
+    let off = null; a.addEventListener('playing', () => { if (!off) off = voiceHold(); });
+    ['ended', 'pause', 'error'].forEach((ev) => a.addEventListener(ev, () => { if (off) { off(); off = null; } }));
     a.onerror = fb; a.play().then(() => { done = true; }).catch(fb);
   }
   const playSyl = (k, t) => playFile(k + t, () => { const c = SYL[k] && SYL[k][t - 1]; c ? speak(c) : toast(tx('这个声调还没有录音')); });
@@ -97,11 +100,33 @@
   const recLetter = (x) => { const n = 'letter-' + (x === 'ü' ? 'v' : x); if (REC.has(n)) playFile(n, () => {}); };
   const playLetter = (x) => (INITIAL_SAY[x] ? playFile('letter-' + x, () => speak(INITIAL_SAY[x])) : playFile('letter-' + (x === 'ü' ? 'v' : x), () => playSyl(x === 'ü' ? 'v' : x, firstTone(x === 'ü' ? 'v' : x) || 1)));
   let actx;
+  /* 老师的发音（录音或浏览器朗读）响起时，音效自动降到很小声，发音结束后再慢慢恢复 */
+  const DUCK = 0.15; let voiceN = 0, synthBus = null; const sfxLive = new Set();
+  const sfxLevel = () => (voiceN > 0 ? DUCK : 1);
+  function fadeVol(el, to, ms) {
+    clearInterval(el.__fi); const from = el.volume, t0 = performance.now();
+    el.__fi = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / ms); try { el.volume = Math.max(0, Math.min(1, from + (to - from) * p)); } catch (e) { /* 忽略 */ } if (p >= 1) clearInterval(el.__fi); }, 20);
+  }
+  function applyDuck() {
+    const k = sfxLevel(), ms = voiceN > 0 ? 80 : 350;
+    sfxLive.forEach((el) => fadeVol(el, (el.__v || 1) * k, ms));
+    if (synthBus) synthBus.gain.setTargetAtTime(k, actx.currentTime, voiceN > 0 ? 0.03 : 0.12);
+  }
+  function voiceHold() {
+    let on = true; voiceN++; applyDuck();
+    const release = () => { if (!on) return; on = false; voiceN = Math.max(0, voiceN - 1); setTimeout(applyDuck, 120); };
+    setTimeout(release, 8000); /* 保险：最多压 8 秒 */
+    return release;
+  }
+  function synthOut() {
+    if (!synthBus) { synthBus = actx.createGain(); synthBus.gain.value = sfxLevel(); synthBus.connect(actx.destination); }
+    return synthBus;
+  }
   function beep(ok) {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       (ok ? [660, 880] : [300, 220]).forEach((f, i) => {
-        const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.connect(g); g.connect(synthOut());
         const t = actx.currentTime + i * 0.12; g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.start(t); o.stop(t + 0.2);
       });
     } catch (e) { /* 忽略 */ }
@@ -114,7 +139,8 @@
     try {
       let base = sfxBase[name];
       if (!base) { base = sfxBase[name] = new Audio(`audio/sfx/${name}.mp3`); base.preload = 'auto'; }
-      const a = base.cloneNode(); a.volume = Math.min(1, (o.vol == null ? 1 : o.vol) * (SFX_VOL[name] || 1));
+      const a = base.cloneNode(); a.__v = Math.min(1, (o.vol == null ? 1 : o.vol) * (SFX_VOL[name] || 1)); a.volume = a.__v * sfxLevel();
+      sfxLive.add(a); const gone = () => { sfxLive.delete(a); clearInterval(a.__fi); }; a.addEventListener('ended', gone); a.addEventListener('error', gone);
       if (o.rate) { a.playbackRate = o.rate; a.preservesPitch = true; }
       const p = a.play(); if (p && p.catch) p.catch(() => { if (o.fb != null) beep(o.fb); });
       return a;
@@ -1218,7 +1244,7 @@
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
-      const A = actx, T0 = A.currentTime + 0.05, out = A.createGain(); out.gain.value = 1.2; out.connect(A.destination);
+      const A = actx, T0 = A.currentTime + 0.05, out = A.createGain(); out.gain.value = 1.2; out.connect(synthOut());
       if (!noiseBuf) { noiseBuf = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
       const env = (g, t, v, a, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
       const tone = (f, t, d, o = {}) => {

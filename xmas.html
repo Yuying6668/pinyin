@@ -612,9 +612,14 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   }
   function stopMusic() { stopSynth(); if (musEl) musEl.pause(); }
   /* 真实音效（audio/sfx/）：雪橇铃、拆礼物、答对答错、欢呼 */
-  const SFXF = {};
+  const SFXF = {}, SFXLIVE = new Set();
   function sfxFile(n, vol = 1) {
-    try { const b = SFXF[n] || (SFXF[n] = new Audio('audio/sfx/' + n + '.mp3')); const el = b.cloneNode(); el.volume = vol; const p = el.play(); if (p && p.catch) p.catch(() => {}); return el; } catch (e) { return null; }
+    try {
+      const b = SFXF[n] || (SFXF[n] = new Audio('audio/sfx/' + n + '.mp3')); const el = b.cloneNode();
+      el.__v = vol; el.volume = vol * (ducked ? 0.15 : 1); SFXLIVE.add(el);
+      el.addEventListener('ended', () => SFXLIVE.delete(el)); el.addEventListener('error', () => SFXLIVE.delete(el));
+      const p = el.play(); if (p && p.catch) p.catch(() => SFXLIVE.delete(el)); return el;
+    } catch (e) { return null; }
   }
   function setMusic(on) {
     musicOn = on; store.set('xmas-music', on);
@@ -623,10 +628,16 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     musBus.gain.cancelScheduledValues(AC.currentTime); musBus.gain.setTargetAtTime(on ? 0.55 : 0, AC.currentTime, 0.15);
     if (on && opened) startMusic(); if (!on) { if (musEl) musEl.pause(); setTimeout(() => { if (!musicOn) stopSynth(); }, 600); }
   }
+  /* 老师录音响起时：背景音乐和音效都降到很小声，不盖住发音；录音结束后再恢复 */
+  let ducked = false;
   function duck(on) {
-    if (!musicOn) return;
-    if (musEl) musEl.volume = on ? 0.12 : MUS_VOL;
-    if (AC) musBus.gain.setTargetAtTime(on ? 0.12 : 0.55, AC.currentTime, 0.08);
+    ducked = on;
+    if (musicOn) {
+      if (musEl) musEl.volume = on ? 0.1 : MUS_VOL;
+      if (AC) musBus.gain.setTargetAtTime(on ? 0.1 : 0.55, AC.currentTime, on ? 0.04 : 0.15);
+    }
+    if (AC) sfxBus.gain.setTargetAtTime(on ? 0.1 : 0.7, AC.currentTime, on ? 0.03 : 0.15);
+    SFXLIVE.forEach((el) => { try { el.volume = (el.__v || 1) * (on ? 0.15 : 1); } catch (e) { /* 忽略 */ } });
   }
 
   const sfx = {
