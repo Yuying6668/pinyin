@@ -167,6 +167,17 @@ body.wide .name#toName{cursor:pointer}
 .tapcue{position:absolute;left:59%;top:7.3%;transform:translateY(-50%);z-index:6;background:var(--terra);color:#fff;font-weight:900;font-size:3.2cqw;padding:.8cqw 2.4cqw;border-radius:999px;white-space:nowrap;box-shadow:0 1cqw 2cqw rgba(217,115,78,.35);pointer-events:none;animation:cue 1.4s ease-in-out infinite;display:none}
 .tapcue.on{display:block}
 @keyframes cue{50%{transform:translateY(-50%) translateX(1cqw) scale(1.06)}}
+#bigStar{display:none;position:relative;align-self:center;width:min(170px,calc(var(--side) - 90px));aspect-ratio:1;border-radius:50%;margin-top:.2rem;
+  background:radial-gradient(circle,rgba(251,247,240,.16),rgba(251,247,240,.04) 70%);border:2px dashed rgba(251,247,240,.35);cursor:pointer;touch-action:manipulation}
+body.tapping #bigStar{display:block}
+#bigStar svg{position:relative;z-index:1;width:78%;height:78%;margin:11%;overflow:visible;filter:grayscale(calc(1 - var(--lv,0))) brightness(calc(.72 + .45 * var(--lv,0))) drop-shadow(0 0 calc(var(--lv,0) * 22px) rgba(255,214,110,.95));transition:filter .6s}
+#bigStar .halo2{position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.9),rgba(255,214,110,.4) 30%,rgba(255,214,110,0) 65%);opacity:calc(var(--lv,0) * .9);transition:opacity .6s;pointer-events:none}
+#bigStar:active{transform:scale(.94)}
+#bigStar.pulse svg{animation:pulse2 .7s cubic-bezier(.3,1.6,.5,1)}
+#bigStar.max{border-color:rgba(255,214,110,.7)}
+#bigStar.max svg{animation:spin 1.2s cubic-bezier(.3,1.4,.5,1),breathe2 2.2s ease-in-out 1.2s infinite}
+@keyframes breathe2{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(8deg)}}
+body:not(.wide) #bigStar{position:fixed;right:18px;bottom:86px;width:120px;z-index:21}
 #flash{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,12%),rgba(255,246,214,.95),rgba(255,214,110,.35) 30%,rgba(255,214,110,0) 70%)}
 #flash.on{animation:flash 1.3s ease-out}
 @keyframes flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
@@ -212,7 +223,7 @@ body.wide .kid{width:2.3rem;height:2.3rem;font-size:1.05rem}
 body.wide .tsc{justify-content:space-between}
 /* 窄屏：计分在上面，贺卡往下让一点 */
 body:not(.wide).gaming #stage{padding-top:112px}
-body:not(.wide) #hud{flex-direction:column;gap:.4rem;width:94vw}
+body:not(.wide) #hud{flex-direction:column;gap:.4rem;left:0;right:0;margin:0 auto;transform:none;width:fit-content;max-width:94vw}
 body:not(.wide) #chips{flex-wrap:wrap;justify-content:center}
 body:not(.wide) .kids{flex-wrap:wrap;justify-content:center}
 body:not(.wide) #msg{margin:0;text-align:center}
@@ -229,7 +240,9 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
 .paper textarea{flex:1;width:100%;border:0;outline:none;resize:none;background:transparent;font:700 clamp(1.2rem,1.9vw,2rem)/2.1 var(--cn);color:var(--ink);text-align:center;padding:0 .2rem;
   background-image:linear-gradient(transparent calc(2.1em - 2px),#E7DFD3 calc(2.1em - 2px),#E7DFD3 2.1em,transparent 2.1em);background-size:100% 2.1em;background-attachment:local;white-space:pre;overflow:hidden;user-select:text;-webkit-user-select:text}
 .paper textarea::placeholder{color:#CFC5B5;font-weight:500;font-size:.8em}
-.paper .tip{text-align:center;color:var(--muted);font-size:.85rem;margin-top:.3rem}
+.lines{flex:1;display:grid;grid-template-rows:repeat(12,1fr);min-height:0}
+.lines input{width:100%;min-width:0;border:0;border-bottom:2px solid #E2D8C8;background:transparent;outline:none;text-align:center;font:700 20px var(--cn);color:var(--ink);padding:0 .2rem;user-select:text;-webkit-user-select:text}
+.lines input:focus{border-bottom-color:var(--terra)}
 
 /* 弹出层 */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(15,21,38,.55);backdrop-filter:blur(3px);display:none;place-items:center}
@@ -345,15 +358,15 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
 
 <div id="scroll" aria-label="名字长卷"><div class="paper">
   <h3>🎁 <span data-t="送给">送给</span> · <b>Til</b></h3>
-  <textarea id="scrollNames" spellcheck="false" placeholder="一行写一个名字"></textarea>
-  <div class="tip" data-t="一行一个名字，不会保存">一行一个名字，不会保存</div>
+  <div class="lines" id="nameLines"></div>
 </div></div>
 <div id="hint">
   <button class="tap" id="tapBtn"><i class="ti ti-hand-finger"></i><span data-t="点一下，打开贺卡">点一下，打开贺卡</span></button>
   <div class="cover" id="coverPick"><button data-c="santa" aria-label="圣诞老人">🎅</button><button data-c="deer" aria-label="麋鹿">🦌</button></div>
 </div>
 
-<div id="hud"><div id="chips" style="display:flex;gap:.5rem"></div><div id="msg"></div></div>
+<div id="hud"><div id="chips" style="display:flex;gap:.5rem"></div><div id="msg"></div>
+  <button id="bigStar" aria-label="星星"><span class="halo2"></span><svg viewBox="-50 -50 100 100"><path id="bigStarPath" fill="#E3B23C" stroke="#C9971E" stroke-width="3" stroke-linejoin="round"/></svg></button></div>
 
 <div id="bar">
   <a class="ico" href="./" title="YY Chinese" aria-label="YY Chinese"><i class="ti ti-home"></i></a>
@@ -507,7 +520,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     });
     $('#tree').innerHTML = s;
     const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 42, a = (i * Math.PI) / 5 - Math.PI / 2; pts.push((Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1)); }
-    $('#starpath').setAttribute('d', 'M' + pts.join(' L') + 'Z');
+    $('#starpath').setAttribute('d', 'M' + pts.join(' L') + 'Z'); $('#bigStarPath').setAttribute('d', 'M' + pts.join(' L') + 'Z');
   }
 
   /* ---------- 彩球和礼物 ---------- */
@@ -683,14 +696,17 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     while (fs > 4.5 && el.scrollHeight > maxH) { fs -= 0.5; el.style.fontSize = fs + 'cqw'; el.style.height = 'auto'; }
     el.style.height = Math.min(el.scrollHeight, maxH) + 'px';
   }
-  function fitScroll() {
-    const ta = $('#scrollNames'); if (!ta || !ta.clientHeight) return;
-    let fs = Math.max(18, Math.min(34, innerWidth * 0.019)); ta.style.fontSize = fs + 'px';
-    while (fs > 13 && (ta.scrollHeight > ta.clientHeight + 2 || ta.scrollWidth > ta.clientWidth + 2)) { fs -= 1; ta.style.fontSize = fs + 'px'; }
+  /* 长卷：固定 12 行，每行一个名字，名字长就这一行字缩小 */
+  const nameInputs = () => $$('#nameLines input');
+  function fitLine(el) {
+    const h = el.clientHeight; if (!h) return;
+    let fs = Math.min(34, h * 0.62); el.style.fontSize = fs + 'px';
+    while (fs > 11 && el.scrollWidth > el.clientWidth + 1) { fs -= 1; el.style.fontSize = fs + 'px'; }
   }
+  function fitScroll() { nameInputs().forEach(fitLine); }
   function fitAll() { fitName($('#toName')); fitName($('#fromName')); fitScroll(); }
-  function syncFromScroll() { $('#toName').value = splitNames($('#scrollNames').value).join('、'); fitName($('#toName')); fitScroll(); }
-  function syncFromDoor() { const v = splitNames($('#toName').value); $('#scrollNames').value = v.join('\n'); }
+  function syncFromScroll() { $('#toName').value = nameInputs().map((i) => i.value.trim()).filter(Boolean).join('、'); fitName($('#toName')); }
+  function syncFromDoor() { const v = splitNames($('#toName').value); nameInputs().forEach((i, k) => { i.value = v[k] || ''; fitLine(i); }); }
   function size() {
     DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     [snowCv, fxCv].forEach((c) => { c.width = W * DPR; c.height = H * DPR; });
@@ -767,10 +783,10 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   }
 
   /* ---------- 流程：雪橇 → 贺卡落下 → 打开 → 树长出 → 装饰 → 祝福 ---------- */
-  const card = $('#card'), tree = $('#tree'), topstar = $('#topstar');
-  let run = 0, opened = false, built = false, landed = false;
+  const card = $('#card'), tree = $('#tree'), topstar = $('#topstar'), bigStar = $('#bigStar');
+  let run = 0, opened = false, built = false, landed = false, starLit = false;
   function resetCard() {
-    run++; opened = false; built = false; landed = false; document.body.classList.remove('opened');
+    run++; opened = false; built = false; landed = false; starLit = false; document.body.classList.remove('opened');
     endGame(true);
     card.classList.add('snap'); card.classList.remove('open', 'ready', 'drop'); void card.offsetWidth; card.classList.remove('snap');
     tree.classList.remove('grow'); topstar.classList.remove('in', 'shine', 'dim', 'rayon', 'mega');
@@ -800,7 +816,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     await sleep(RM ? 300 : 1500); if (my !== run) return;
     tree.classList.add('grow');
     await sleep(RM ? 100 : 1250); if (my !== run) return;
-    topstar.classList.add('in'); sfx.star();
+    topstar.classList.add('in', 'dim'); sfx.star();
     await sleep(RM ? 100 : 600); if (my !== run) return;
     for (let i = 0; i < balls.length; i++) { balls[i].classList.add('in'); if (i % 2 === 0 || RM) sfx.chime(i); if (!RM) await sleep(95); if (my !== run) return; }
     await sleep(RM ? 100 : 900); if (my !== run) return;
@@ -809,8 +825,6 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     await finale(my);
   }
   async function finale(my) {
-    starShow();
-    await sleep(RM ? 200 : 1500); if (my !== run) return;
     const gcs = $$('.gc');
     for (let i = 0; i < gcs.length; i++) { gcs[i].classList.add('lit'); sfx.chime(i + 2); await sleep(RM ? 40 : 320); if (my !== run) return; }
     burst(120); built = true; $('#bGame').disabled = false;
@@ -879,6 +893,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     topstar.classList.remove('shine', 'rayon', 'dim', 'max', 'mega'); topstar.classList.add('in', 'lvmode'); topstar.style.setProperty('--lv', 0);
     $('#bGame').hidden = true; $('#bReplay').hidden = true; $('#bListen').hidden = true; $('#bEnd').hidden = false;
     $('#tapcue').classList.add('on'); $('#tapcueT').textContent = tx('点一下星星');
+    document.body.classList.add('tapping'); bigStar.classList.remove('max', 'pulse'); bigStar.style.setProperty('--lv', 0);
     $('#hud').classList.add('on'); document.body.classList.add('gaming'); layout(); renderHud(tf('第 {0} 位小朋友', 1) + '\n👆 ' + tx('点一下星星') + '!');
   }
   async function tapStar() {
@@ -886,7 +901,9 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     g.lock = true; ac();
     const k = g.done, lv = (k + 1) / g.total;
     g.res[k] = 'ok'; g.done++;
-    topstar.style.setProperty('--lv', lv.toFixed(3));
+    topstar.style.setProperty('--lv', lv.toFixed(3)); bigStar.style.setProperty('--lv', lv.toFixed(3));
+    bigStar.classList.remove('pulse'); void bigStar.offsetWidth; bigStar.classList.add('pulse');
+    { const q = bigStar.getBoundingClientRect(); if (q.width) sparkleAt(q.left + q.width / 2, q.top + q.height / 2, 14 + Math.round(lv * 20)); }
     topstar.classList.remove('pulse'); void topstar.offsetWidth; topstar.classList.add('pulse');
     const r = topstar.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 16 + Math.round(lv * 30));
     const sc = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98]; const t = AC.currentTime;
@@ -899,6 +916,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
       $('#tapcue').classList.remove('on'); renderHud(tx('圣诞树亮啦！'));
       await sleep(700); if (game !== g) return;
       topstar.classList.remove('lvmode', 'pulse');
+      starLit = true; bigStar.classList.add('max'); bigStar.style.setProperty('--lv', 1);
       await starShow(); if (game !== g) return;
       topstar.classList.add('max'); sfxFile('yay', 0.9);
       if (!RM) { const plan = [[0, 0.2, 0.18], [350, 0.8, 0.15], [700, 0.35, 0.1], [1000, 0.65, 0.12], [1300, 0.1, 0.25], [1600, 0.9, 0.22], [1900, 0.5, 0.08], [2300, 0.25, 0.2], [2600, 0.75, 0.18], [3000, 0.5, 0.12]];
@@ -981,7 +999,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
   }
   async function gameOver() {
     const g = game; renderHud(tx('圣诞树亮啦！'));
-    topstar.classList.remove('dim');
+    topstar.classList.remove('dim'); starLit = true;
     await starShow(); if (game !== g) return;
     sfxFile('yay', 0.9);
     await sleep(2600); if (game !== g) return;
@@ -1008,7 +1026,8 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     balls.forEach((b, i) => { b.classList.remove('off', 'pearl', 'glow', 'blink'); const col = BCOL[i % BCOL.length]; b.style.setProperty('--c', col[0]); b.style.setProperty('--c2', col[1]); });
     $('#hud').classList.remove('on'); document.body.classList.remove('gaming'); layout();
     $('#bGame').hidden = false; $('#bReplay').hidden = false; $('#bListen').hidden = true; $('#bEnd').hidden = true;
-    if (!silent && built) { topstar.classList.remove('dim'); topstar.classList.add('shine', 'rayon'); }
+    topstar.classList.toggle('dim', built && !starLit); topstar.classList.toggle('shine', starLit); topstar.classList.toggle('rayon', starLit);
+    bigStar.classList.remove('max'); bigStar.style.removeProperty('--lv'); document.body.classList.remove('tapping');
   }
 
   /* ---------- 绑定 ---------- */
@@ -1018,10 +1037,15 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
     for (let i = 0; i < 70; i++) h += `<span class="star-dot" style="left:${rnd(0, 100)}%;top:${rnd(0, 60)}%;animation-delay:${rnd(0, 3).toFixed(2)}s;transform:scale(${rnd(0.5, 1.4).toFixed(2)})"></span>`;
     st.innerHTML = h;
     size(); layout(); addEventListener('resize', () => { size(); layout(); }); requestAnimationFrame(loop);
-    $('#scrollNames').addEventListener('input', syncFromScroll);
+    $('#nameLines').innerHTML = Array.from({ length: 12 }, (_, k) => `<input maxlength="24" spellcheck="false" aria-label="${k + 1}">`).join('');
+    nameInputs().forEach((inp, k, all) => {
+      inp.addEventListener('input', () => { fitLine(inp); syncFromScroll(); });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); (all[k + 1] || inp).focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (all[k - 1] || inp).focus(); } });
+      inp.addEventListener('paste', (e) => { const t = (e.clipboardData || window.clipboardData).getData('text'); const v = splitNames(t); if (v.length > 1) { e.preventDefault(); v.forEach((n, j) => { if (all[k + j]) { all[k + j].value = n; fitLine(all[k + j]); } }); syncFromScroll(); } });
+    });
     $('#toName').addEventListener('input', () => { fitName($('#toName')); syncFromDoor(); });
     $('#toName').addEventListener('blur', () => { $('#toName').value = splitNames($('#toName').value).join('、'); fitName($('#toName')); });
-    $('#toName').addEventListener('focus', (e) => { if (document.body.classList.contains('wide')) { e.target.blur(); $('#scrollNames').focus(); } });
+    $('#toName').addEventListener('focus', (e) => { if (document.body.classList.contains('wide')) { e.target.blur(); const ins = nameInputs(); (ins.find((i) => !i.value) || ins[0]).focus(); } });
     $('#fromName').addEventListener('input', () => fitName($('#fromName')));
     $('#toName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
     $('#fromName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
@@ -1036,6 +1060,7 @@ body.wide.opened #scroll{transform:translate(-50%,-50%);opacity:1;pointer-events
       else if (e.target.closest('#topstar') && topstar.classList.contains('in') && !game) { topstar.classList.remove('spin'); void topstar.offsetWidth; topstar.classList.add('spin'); sfx.star(); const r = topstar.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 24); }
     });
     $('#tapBtn').onclick = openCard;
+    bigStar.onclick = () => tapStar();
     $('#coverPick').onclick = (e) => { const b = e.target.closest('button'); if (b) setCover(b.dataset.c); };
     $('#bMusic').onclick = () => { ac(); setMusic(!musicOn); };
     $('#bReplay').onclick = () => intro();
